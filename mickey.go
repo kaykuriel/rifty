@@ -1,0 +1,266 @@
+package main
+
+import (
+	"errors"
+	"sync"
+)
+
+var errTelaMk = errors.New("não consegui descobrir o tamanho da tela")
+
+// Modo Mickey: dois computadores lado a lado, um só mouse e teclado. O cursor
+// atravessa a borda da tela e passa a controlar o outro computador, sem vídeo —
+// cada um usa a própria tela. Reaproveita a injeção (Entrada) e o vocabulário de
+// teclas (map teclas) que já existem; a captura global do sistema é nova e fica
+// nos arquivos por plataforma (mickey_windows.go, mickey_linux.go).
+//
+// Papéis:
+//   - servidor: onde está o mouse/teclado físico. Captura, detecta a borda e,
+//     quando o cursor atravessa, prende o cursor local e manda os movimentos.
+//   - cliente: recebe os movimentos, anda o próprio cursor e injeta. Quando o
+//     cursor volta pela borda oposta, devolve o controle ao servidor.
+
+// Bordas da tela.
+const (
+	bordaDir   = 'd'
+	bordaEsq   = 'e'
+	bordaCima  = 'c'
+	bordaBaixo = 'b'
+)
+
+// oposta devolve a borda por onde o cursor entra no outro computador.
+func oposta(b byte) byte {
+	switch b {
+	case bordaDir:
+		return bordaEsq
+	case bordaEsq:
+		return bordaDir
+	case bordaCima:
+		return bordaBaixo
+	default:
+		return bordaCima
+	}
+}
+
+// eventoMk é um evento vindo da captura do sistema (lado servidor).
+type eventoMk struct {
+	tipo  string // "mover", "botao", "roda", "tecla", "borda"
+	dx, dy int
+	b      int
+	baixo  bool
+	cod    string // tecla no vocabulário neutro (chave do map teclas)
+	borda  byte   // preenchido quando tipo == "borda"
+	fx, fy int    // posição na borda, fração 0..65535 (onde o cursor saiu)
+}
+
+// capturaMickey é a captura global do sistema, implementada por plataforma.
+type capturaMickey interface {
+	Eventos() <-chan eventoMk // movimentos/teclas e o aviso de borda
+	Remoto(ativo bool)        // true: prende e suprime o input local; false: devolve ao sistema
+	Parar()
+}
+
+// mickey controla um lado do modo (servidor ou cliente).
+type mickey struct {
+	mu    sync.Mutex
+	manda func(comando) // envia pelo canal P2P da sessão
+	borda byte          // borda de passagem configurada (lado servidor)
+
+	// servidor
+	cap    capturaMickey
+	remoto bool // o controle está no outro computador
+
+	// cliente
+	ent     Entrada
+	w, h    int  // tela primária do cliente
+	vx, vy  int  // cursor virtual do cliente
+	aqui    bool // o controle está neste cliente
+	entrada byte // por qual borda o cursor entra aqui (oposta à do servidor)
+
+	parar chan struct{}
+}
+
+// ---- Servidor (onde está o mouse/teclado físico) ----
+
+func iniciarServidorMk(manda func(comando), borda byte) (*mickey, error) {
+	cap, err := novaCapturaMickey(borda)
+	if err != nil {
+		return nil, err
+	}
+	m := &mickey{manda: manda, borda: borda, cap: cap, parar: make(chan struct{})}
+	go m.lacoServidor()
+	return m, nil
+}
+
+func (m *mickey) lacoServidor() {
+	ev := m.cap.Eventos()
+	for {
+		select {
+		case <-m.parar:
+			return
+		case e, ok := <-ev:
+			if !ok {
+				return
+			}
+			m.mu.Lock()
+			if !m.remoto {
+				if e.tipo == "borda" && e.borda == m.borda {
+					m.remoto = true
+					m.cap.Remoto(true)
+					m.manda(comando{T: "mk-entra", X: e.fx, Y: e.fy})
+				}
+				m.mu.Unlock()
+				continue
+			}
+			m.mu.Unlock()
+			switch e.tipo {
+			case "mover":
+				if e.dx != 0 || e.dy != 0 {
+					m.manda(comando{T: "mk-move", X: e.dx, Y: e.dy})
+				}
+			case "botao":
+				m.manda(comando{T: "mk-btn", B: e.b, V: e.baixo})
+			case "roda":
+				m.manda(comando{T: "mk-roda", X: e.dx, Y: e.dy})
+			case "tecla":
+				m.manda(comando{T: "mk-key", C: e.cod, V: e.baixo})
+			case "voltar": // tecla de emergência no servidor
+				m.mu.Lock()
+				if m.remoto {
+					m.remoto = false
+					m.cap.Remoto(false)
+					m.manda(comando{T: "mk-volta"})
+				}
+				m.mu.Unlock()
+			}
+		}
+	}
+}
+
+// ---- Cliente (recebe e injeta) ----
+
+func iniciarClienteMk(manda func(comando), borda byte) (*mickey, error) {
+	e, err := novaEntrada()
+	if err != nil {
+		return nil, err
+	}
+	w, h := telaPrimaria()
+	if w < 2 || h < 2 {
+		e.Fechar()
+		return nil, errTelaMk
+	}
+	m := &mickey{manda: manda, borda: borda, ent: e, w: w, h: h, entrada: oposta(borda), parar: make(chan struct{})}
+	m.vx, m.vy = w/2, h/2
+	return m, nil
+}
+
+// entrarCursor coloca o cursor virtual na borda de entrada, na posição da fração.
+func (m *mickey) entrarCursor(fx, fy int) {
+	switch m.entrada {
+	case bordaEsq:
+		m.vx, m.vy = 1, fy*m.h/65535
+	case bordaDir:
+		m.vx, m.vy = m.w-2, fy*m.h/65535
+	case bordaCima:
+		m.vx, m.vy = fx*m.w/65535, 1
+	case bordaBaixo:
+		m.vx, m.vy = fx*m.w/65535, m.h-2
+	}
+	m.injetarPos()
+}
+
+// moverCursor aplica o deslocamento; se o cursor voltar pela borda de entrada,
+// devolve o controle ao servidor.
+func (m *mickey) moverCursor(dx, dy int) {
+	m.vx += dx
+	m.vy += dy
+	volta := false
+	switch m.entrada {
+	case bordaEsq:
+		volta = m.vx <= 0
+	case bordaDir:
+		volta = m.vx >= m.w-1
+	case bordaCima:
+		volta = m.vy <= 0
+	case bordaBaixo:
+		volta = m.vy >= m.h-1
+	}
+	if volta {
+		m.aqui = false
+		m.manda(comando{T: "mk-sai"})
+		return
+	}
+	// prende nas outras bordas (só volta pela borda de entrada)
+	m.vx = max(0, min(m.w-1, m.vx))
+	m.vy = max(0, min(m.h-1, m.vy))
+	m.injetarPos()
+}
+
+func (m *mickey) injetarPos() {
+	x := uint16(m.vx * 65535 / max(1, m.w-1))
+	y := uint16(m.vy * 65535 / max(1, m.h-1))
+	m.ent.Mover(0, x, y)
+}
+
+// Receber trata um comando vindo do outro computador (vale para os dois papéis).
+func (m *mickey) Receber(c comando) {
+	switch c.T {
+	case "mk-sai": // servidor: o cliente devolveu o controle
+		m.mu.Lock()
+		if m.remoto {
+			m.remoto = false
+			m.cap.Remoto(false)
+		}
+		m.mu.Unlock()
+	case "mk-entra": // cliente: assume o controle, entrando pela borda
+		m.mu.Lock()
+		m.aqui = true
+		m.entrarCursor(c.X, c.Y)
+		m.mu.Unlock()
+	case "mk-volta": // cliente: o servidor retomou o controle (tecla de emergência)
+		m.mu.Lock()
+		m.aqui = false
+		m.mu.Unlock()
+	case "mk-move":
+		m.mu.Lock()
+		if m.aqui {
+			m.moverCursor(c.X, c.Y)
+		}
+		m.mu.Unlock()
+	case "mk-btn":
+		if m.ativoCliente() && c.B >= 0 && c.B <= 2 {
+			m.ent.Botao(c.B, c.V)
+		}
+	case "mk-roda":
+		if m.ativoCliente() {
+			m.ent.Roda(max(-10, min(10, c.X)), max(-10, min(10, c.Y)))
+		}
+	case "mk-key":
+		if m.ativoCliente() {
+			if t, ok := teclas[c.C]; ok {
+				m.ent.Tecla(t, c.V)
+			}
+		}
+	}
+}
+
+func (m *mickey) ativoCliente() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.aqui
+}
+
+// Fechar encerra o modo e solta tudo.
+func (m *mickey) Fechar() {
+	select {
+	case <-m.parar:
+	default:
+		close(m.parar)
+	}
+	if m.cap != nil {
+		m.cap.Remoto(false)
+		m.cap.Parar()
+	}
+	if m.ent != nil {
+		m.ent.Fechar()
+	}
+}
