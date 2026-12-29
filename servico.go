@@ -162,6 +162,7 @@ func servico(args []string) error {
 	registrar("Rifty %s ligado", versao)
 	go bandeja(a, cancelar)
 	go a.cuidarIlha(ctx)
+	go a.cuidarAtualizacao(ctx) // checa e instala versões novas do GitHub quando ocioso
 
 	go a.cuidarIP(ctx, stuns)
 	go a.pcs.ciclo(ctx)
@@ -700,6 +701,7 @@ func ajuda() {
 	fmt.Print(`
   rifty             abre o painel no navegador (e liga o Rifty, se estiver parado)
   rifty instalar    instala ou atualiza, e passa a ligar com o computador
+  rifty atualizar   procura uma versão nova no GitHub e instala, se houver
   rifty status      mostra o código e o que está ligado
   rifty parar       para o Rifty até o próximo login ou até digitar rifty
   rifty remover     desinstala e apaga as senhas (código e lista ficam guardados)

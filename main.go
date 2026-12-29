@@ -17,7 +17,7 @@ import (
 //go:embed web
 var web embed.FS
 
-const versao = "1.0.12"
+const versao = "1.0.13"
 
 // brokers MQTT públicos de teste: servem só de ponto de encontro e só veem dados cifrados.
 const brokersPadrao = "ssl://broker.emqx.io:8883,ssl://broker.hivemq.com:8883,ssl://test.mosquitto.org:8886"
@@ -340,6 +340,19 @@ func (a *app) servirWS(w http.ResponseWriter, r *http.Request) {
 			go a.ajuste("senha", a.trocarSenha(m.Senha))
 		case "sempre":
 			go a.ajuste("sempre", a.ligarSempre(m.V))
+		case "atualizar":
+			a.hub.json(map[string]string{"t": "atual", "fase": "checando"})
+			go func() {
+				nova, err := atualizar(true)
+				switch {
+				case err != nil:
+					a.hub.json(map[string]string{"t": "atual", "fase": "erro", "erro": err.Error()})
+				case nova == "":
+					a.hub.json(map[string]string{"t": "atual", "fase": "atual"})
+				default:
+					a.hub.json(map[string]string{"t": "atual", "fase": "instalando", "versao": nova})
+				}
+			}()
 		case "expulsar":
 			a.mu.Lock()
 			s := a.entrada
@@ -542,6 +555,17 @@ func main() {
 		}
 	case "trocar-codigo":
 		err = trocarCodigoCmd(args)
+	case "atualizar":
+		dizer("Procurando uma versão nova no GitHub...")
+		nova, e := atualizar(true)
+		switch {
+		case e != nil:
+			err = e
+		case nova == "":
+			dizer("O Rifty já está na versão mais nova (%s).", versao)
+		default:
+			dizer("Baixei a versão %s e estou instalando. Em instantes o Rifty volta atualizado.", nova)
+		}
 	case "status":
 		status()
 	case "ajuda":

@@ -22,6 +22,7 @@ function ligar(){
     else if(m.t==='acessos'){acessos=m.l;historico()}
     else if(m.t==='abrirchat'){if(m.lado==='saida'){if(vendo&&typeof abrirChat==='function')abrirChat()}else abrirLocal()}
     else if(m.lado){chat.receber(m);chatLocal.receber(m)}
+    else if(m.t==='atual')att(m);
     else if(m.t==='ajuste')ajuste(m);
   };
   ws.onclose=()=>{vendo=false;sinal('Painel desconectado. Tentando reconectar…',false);$('sempre').disabled=true;fecharMenu();$('visor').hidden=true;$('inicio').hidden=false;$('faixa').hidden=true;for(const d of document.querySelectorAll('dialog'))d.close();setTimeout(ligar,1500)};
@@ -391,6 +392,12 @@ addEventListener('paste',e=>{ /* colar um código em qualquer lugar da tela já 
 $('sair').onclick=()=>manda({a:'desconectar'});
 $('cancelar').onclick=()=>{if(est.saida)manda({a:'desconectar'});else{erro='';mostrar()}};
 $('sempre').onchange=e=>{$('sempre').disabled=true;manda({a:'sempre',v:e.target.checked})};
+$('buscaratt').onclick=()=>manda({a:'atualizar'});
+function att(m){const b=$('buscaratt'),s=$('attstatus');
+  if(m.fase==='checando'){b.disabled=true;s.className='nota2';s.textContent='Procurando no GitHub…'}
+  else if(m.fase==='atual'){b.disabled=false;s.className='nota2';s.textContent='Você já está na versão mais nova.'}
+  else if(m.fase==='instalando'){s.className='nota2';s.textContent='Baixando a versão '+m.versao+'. O Rifty vai reiniciar sozinho.'}
+  else if(m.fase==='erro'){b.disabled=false;s.className='nota2 ruim';s.textContent='Não deu para atualizar: '+(m.erro||'tente de novo')}}
 $('normal').onchange=e=>manda({a:'opcao',nome:'normal',v:e.target.checked});
 $('avisarsenha').onchange=e=>manda({a:'opcao',nome:'avisarSenha',v:e.target.checked});
 const abrirSenha=()=>{$('nova').value='';$('esenha').textContent='';$('dsenha').showModal();$('nova').focus()};
