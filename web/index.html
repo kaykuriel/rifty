@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rifty</title>
+<link rel="icon" type="image/svg+xml" href="icone.svg?v=1.0.12">
+<link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="chat.css">
+</head>
+<body>
+<div id="faixa" role="status" hidden><i class="ponto"></i><span></span><button id="expulsar" class="forte baixo">Encerrar acesso</button></div>
+
+<div id="inicio">
+<header><svg class="marca" viewBox="7 4 34 40" aria-hidden="true"><path d="M9 6h8v36H9zM20 6h8.500a11.500 11.500 0 0 1 0 23H20v-8h8.500a3.500 3.500 0 0 0 0-7H20z"/><path class="b" d="M20 32h9.800l8.700 10h-9.800z"/></svg><b>Rifty</b><i class="barra"></i><span id="pc"></span><div id="sinal" role="status"><i class="ponto"></i><span>Ligando…</span></div></header>
+<nav role="tablist"><button role="tab" id="aba1" aria-controls="p1" aria-selected="true">Computadores</button><button role="tab" id="aba2" aria-controls="p2" aria-selected="false">Este computador</button></nav>
+
+<main id="p1" role="tabpanel" aria-labelledby="aba1">
+  <div class="titulo"><h1>Computadores</h1><button id="addg"><svg viewBox="0 0 16 16"><path d="M2 4.500a1 1 0 0 1 1-1h3.200l1.500 1.700H13a1 1 0 0 1 1 1v5.800a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg>Novo grupo</button><button id="add" class="forte"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Adicionar</button><button id="mais" class="leve so" aria-label="Mais opções"></button><input type="file" id="lerlista" accept=".json,application/json" hidden><p id="resumo" role="status" hidden></p></div>
+  <section class="caixa">
+    <div class="procura"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.500"/><path d="M13.200 13.200L17 17"/></svg><input id="busca" type="search" role="combobox" aria-expanded="true" aria-controls="lista" aria-label="Buscar computador ou colar um código" placeholder="Busque um computador ou cole um código" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus><kbd id="dica">Ctrl K</kbd></div>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtros"></div>
+    <div id="estado" hidden><p id="fase" role="status"></p><button class="baixo" id="denovo" hidden>Tentar de novo</button><button class="baixo" id="cancelar">Cancelar</button></div>
+    <div id="lista"></div>
+  </section>
+  <div class="meu"><span>Código deste computador</span><b id="meucod"></b><button class="baixo copiar"><svg viewBox="0 0 16 16"><path d="M5.500 10.500h-2a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M6.500 5.500h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z"/></svg><span>Copiar</span></button></div>
+</main>
+
+<main id="p2" role="tabpanel" aria-labelledby="aba2" hidden>
+  <div class="titulo"><h1>Este computador</h1></div>
+  <section class="caixa agora" id="agora" hidden><i class="ponto"></i><div><b></b><small></small></div><button class="baixo" id="falar">Chat</button><button class="baixo forte" id="tirar">Encerrar acesso</button></section>
+  <div class="grade">
+    <section>
+      <h2>Código</h2><p>Passe para quem vai acessar. É único deste computador e não muda.</p>
+      <p id="codigo"></p>
+      <div class="pe"><p>Continua o mesmo se você reinstalar o Rifty.</p><button class="copiar"><svg viewBox="0 0 16 16"><path d="M5.500 10.500h-2a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M6.500 5.500h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z"/></svg><span>Copiar</span></button></div>
+    </section>
+    <section><h2>Dados</h2><dl id="dados"></dl></section>
+  </div>
+  <h2 class="parte">Como podem acessar</h2>
+  <div class="grade">
+    <section class="dado"><label><h3>Acesso normal</h3><input type="checkbox" role="switch" class="chave" id="normal"></label><p>Alguém aceita aqui na hora. O pedido aparece na tela mesmo com o navegador fechado, e um aviso com o botão de encerrar fica visível o tempo todo.</p><p class="nota2" id="enormal" role="status"></p></section>
+    <section class="dado"><label><h3>Acesso não supervisionado</h3><input type="checkbox" role="switch" class="chave" id="comsenha"></label><p>Entra direto com a senha, sem ninguém aceitar e sem aviso na tela. <button class="texto" id="mudar" hidden>Trocar senha</button></p>
+      <label class="marcar" id="gavisar" hidden><input type="checkbox" id="avisarsenha">Mostrar o aviso na tela também neste tipo de acesso</label></section>
+    <section class="dado larga"><label><h3>Sempre ligado</h3><input type="checkbox" role="switch" class="chave" id="sempre"></label><p id="tsempre">O Rifty liga junto com o computador e fica em segundo plano.</p></section>
+  </div>
+  <h2 class="parte">Últimos acessos a este computador</h2>
+  <div class="caixa" id="acessos"></div>
+</main>
+</div>
+
+<div id="visor" hidden>
+  <header id="barra"><svg class="marca" viewBox="7 4 34 40" aria-hidden="true"><path d="M9 6h8v36H9zM20 6h8.500a11.500 11.500 0 0 1 0 23H20v-8h8.500a3.500 3.500 0 0 0 0-7H20z"/><path class="b" d="M20 32h9.800l8.700 10h-9.800z"/></svg><i class="barra"></i>
+    <div id="quem"></div>
+    <button class="baixo" id="salvar" title="Salvar na lista"><svg viewBox="0 0 16 16"><path d="M4 2.500h8v11L8 10.500l-4 3z"/></svg><span>Salvar</span></button>
+    <button class="baixo" id="conversar" title="Chat" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M5 2.500h6A2.500 2.500 0 0 1 13.500 5v3.500A2.500 2.500 0 0 1 11 11H7.500L4.500 13.500V11A2.500 2.500 0 0 1 2.500 8.500V5A2.500 2.500 0 0 1 5 2.500z"/></svg><span>Chat</span><i id="novas" hidden></i></button>
+    <button class="baixo" id="arquivos" title="Enviar arquivos. Você também pode arrastar para cima da tela"><svg viewBox="0 0 16 16"><path d="M8 10.500v-8M4.500 6L8 2.500 11.500 6M2.500 10.500v3h11v-3"/></svg><span>Enviar arquivos</span></button><input type="file" id="escolher" multiple hidden>
+    <select id="monitor" aria-label="Monitor"></select>
+    <select id="exibicao" aria-label="Tamanho da imagem"><option value="ajustar">Ajustar</option><option value="real">Tamanho real</option><option value="esticar">Esticar</option></select>
+    <select id="quali" aria-label="Qualidade"><option value="auto">Equilibrado</option><option value="fluido">Mais fluido</option><option value="nitido">Mais nítido</option></select>
+    <button class="baixo" id="cad" title="Enviar teclas que este computador não deixa passar"><svg viewBox="0 0 16 16"><path d="M2 4h12a.500.500 0 0 1 .5.500v7a.500.500 0 0 1-.5.500H2a.500.500 0 0 1-.5-.500v-7A.500.500 0 0 1 2 4zM4 6.500h.01M6.700 6.500h.01M9.300 6.500h.01M12 6.500h.01M5 9.500h6"/></svg><span>Teclas</span></button>
+    <button class="baixo" id="cheia"><svg viewBox="0 0 16 16"><path d="M2.500 6V2.500H6M10 2.500h3.500V6M13.500 10v3.500H10M6 13.500H2.500V10"/></svg><span>Tela cheia</span></button>
+    <button class="baixo forte" id="sair" title="Desconectar"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg><span>Desconectar</span></button>
+  </header>
+  <button id="puxador" aria-label="Mostrar os botões" tabindex="-1"></button>
+  <div id="meio">
+    <div id="palco"><canvas id="tela" tabindex="0" width="16" height="9" aria-label="Tela do outro computador"></canvas><div id="nota" role="status" hidden></div><div id="voltando" role="status" hidden><p class="espera"></p><button class="baixo" id="cancela">Cancelar</button></div><div id="largar" hidden><h2>Solte para enviar</h2><p>Vai para a pasta Downloads do outro computador.</p></div></div>
+    <section id="chat" aria-label="Conversa" hidden></section>
+  </div>
+  <button id="recado" hidden><i class="foto" aria-hidden="true"></i><span><b></b><small></small></span></button>
+  <button id="bolha" class="bolha" title="Abrir o chat" aria-label="Abrir o chat" hidden><svg viewBox="0 0 16 16"><path d="M5 2.500h6A2.500 2.500 0 0 1 13.500 5v3.500A2.500 2.500 0 0 1 11 11H7.500L4.500 13.500V11A2.500 2.500 0 0 1 2.500 8.500V5A2.500 2.500 0 0 1 5 2.500z"/></svg><i hidden></i></button>
+</div>
+<section id="chatlocal" aria-label="Conversa com quem está acessando" hidden></section>
+<button id="bolhalocal" class="bolha" title="Abrir o chat" aria-label="Abrir o chat" hidden><svg viewBox="0 0 16 16"><path d="M5 2.500h6A2.500 2.500 0 0 1 13.500 5v3.500A2.500 2.500 0 0 1 11 11H7.500L4.500 13.500V11A2.500 2.500 0 0 1 2.500 8.500V5A2.500 2.500 0 0 1 5 2.500z"/></svg><i hidden></i></button>
+<div id="avisos" role="status"></div>
+<div id="menu" role="menu" hidden></div>
+
+<dialog id="dpc"><form id="fpc">
+  <div class="corpo"><h2 id="tpc"></h2>
+    <div class="campo"><label for="nomepc">Nome</label><input id="nomepc" maxlength="60" placeholder="Recepção, PC da sala…" autocomplete="off"></div>
+    <div class="campo" id="cpc"><label for="codpc">Código</label><input id="codpc" maxlength="20" placeholder="XXXX XXXX XXXX" autocomplete="off" spellcheck="false" style="font-family:'Geist Mono',monospace;text-transform:uppercase"></div>
+    <div class="campo"><label for="grupopc">Grupo</label><select id="grupopc"></select></div>
+    <div class="campo" id="ngpc" hidden><label for="novogpc">Nome do grupo novo</label><input id="novogpc" maxlength="60" placeholder="Cliente, andar, setor…" autocomplete="off"></div>
+    <div class="campo"><label for="obspc">Observações</label><textarea id="obspc" maxlength="2000" placeholder="Quem usa, onde fica, o que roda nele…"></textarea></div>
+    <label class="marcar" id="gpc"><input type="checkbox" id="guardapc" checked>Guardar a senha para entrar com um clique</label>
+    <p id="spc"></p>
+    <p class="nota2" id="epc" role="status"></p></div>
+  <div class="pe"><button type="button" class="fechar">Cancelar</button><button class="forte">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dgrupo"><form id="fgrupo">
+  <div class="corpo"><h2 id="tgrupo"></h2>
+    <div class="campo"><label for="nomeg">Nome</label><input id="nomeg" maxlength="60" placeholder="Cliente, andar, setor…" autocomplete="off"></div>
+    <p class="nota2" id="egrupo" role="status"></p></div>
+  <div class="pe"><button type="button" class="fechar">Cancelar</button><button class="forte">Salvar grupo</button></div>
+</form></dialog>
+
+<dialog id="dcerteza"><form id="fcerteza">
+  <div class="corpo"><h2 id="tcerteza"></h2><p id="mcerteza"></p></div>
+  <div class="pe"><button type="button" class="fechar">Cancelar</button><button class="forte" id="bcerteza"></button></div>
+</form></dialog>
+
+<dialog id="dacesso"><form id="facesso">
+  <div class="corpo"><h2 id="tacesso"></h2><p class="nota2" id="macesso" role="status"></p>
+    <div class="tipos" role="radiogroup" aria-label="Tipo de acesso">
+      <label class="tipo"><input type="radio" name="tipo" value="normal" id="tnormal"><b>Normal</b><small>Alguém aceita no outro computador, vê que você está lá e pode encerrar.</small></label>
+      <label class="tipo"><input type="radio" name="tipo" value="senha" id="tsenha"><b>Não supervisionado</b><small>Você entra com a senha dele, sem ninguém aceitar.</small></label>
+    </div>
+    <div class="campo olho" id="csenha"><label for="senhapc">Senha do outro computador</label><input type="password" id="senhapc" autocomplete="off" maxlength="256"><button type="button" class="ver"></button></div>
+    <label class="marcar" id="gsenha"><input type="checkbox" id="guardasenha" checked>Guardar a senha para entrar com um clique</label></div>
+  <div class="pe"><button type="button" class="fechar">Cancelar</button><button class="forte" id="entrar"></button></div>
+</form></dialog>
+
+<dialog id="dsenha"><form id="fsenha">
+  <div class="corpo"><h2>Senha deste computador</h2>
+  <p>Quem tiver o código e esta senha entra direto e controla tudo, mesmo sem ninguém aqui. Use uma senha que você não usa em outro lugar.</p>
+  <div class="campo olho"><input type="password" id="nova" aria-label="Senha nova" placeholder="Pelo menos 8 caracteres" autocomplete="off" maxlength="256"><button type="button" class="ver"></button></div>
+  <p class="nota2" id="esenha" role="status"></p></div>
+  <div class="pe"><button type="button" class="fechar">Cancelar</button><button class="forte">Salvar senha</button></div>
+</form></dialog>
+
+<dialog id="pedido">
+  <div class="corpo"><h2 id="ptit"></h2>
+  <p>Só aceite se você conhece essa pessoa e combinou o acesso. Você pode encerrar quando quiser.</p></div>
+  <div class="pe"><button data-v="" autofocus>Recusar</button><button data-v="1">Só ver a tela</button><button class="forte" data-v="1" data-c="1">Ver e controlar</button></div>
+</dialog>
+
+<script src="chat.js"></script>
+<script src="painel.js"></script>
+<script src="visor.js"></script>
+<script>ligar()</script>
+</body>
+</html>

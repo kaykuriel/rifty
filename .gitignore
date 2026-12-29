@@ -1,0 +1,27 @@
+# binários compilados
+/rifty
+/rifty.exe
+/rifty-race
+/w.exe
+
+# pacotes gerados localmente
+/dist/
+Rifty-*.zip
+Rifty-*.tar.gz
+rifty-codigo-*.zip
+SHA256SUMS.txt
+
+# perfis/saídas de execução
+*.log
+/perfil-chat/
+
+# sistema operacional / editores
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# NÃO ignorar (ficam versionados de propósito):
+#   vendor/                  -> dependências, para build reprodutível e offline
+#   rsrc_windows_amd64.syso  -> ícone e manifesto do Windows

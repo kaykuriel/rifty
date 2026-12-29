@@ -1,0 +1,28 @@
+#pragma code_page(65001)
+1 ICON "rifty.ico"
+2 ICON "rifty-uso.ico"
+1 24 "rifty.manifest"
+1 VERSIONINFO
+FILEVERSION 1,0,12,0
+PRODUCTVERSION 1,0,12,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "041604B0"
+    BEGIN
+      VALUE "CompanyName", "Rifty"
+      VALUE "FileDescription", "Rifty - acesso remoto entre dois computadores"
+      VALUE "FileVersion", "1.0.12"
+      VALUE "InternalName", "rifty"
+      VALUE "LegalCopyright", "Copyright 2026 Rifty"
+      VALUE "OriginalFilename", "rifty.exe"
+      VALUE "ProductName", "Rifty"
+      VALUE "ProductVersion", "1.0.12"
+      VALUE "Comments", "Acesso remoto direto e cifrado entre dois computadores, pelo proprio usuario."
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0416, 1200
+  END
+END

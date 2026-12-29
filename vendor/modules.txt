@@ -1,0 +1,174 @@
+# github.com/BurntSushi/xgb v0.0.0-20210121224620-deaf085860bc => ./third_party/github.com/BurntSushi/xgb
+## explicit; go 1.18
+github.com/BurntSushi/xgb
+github.com/BurntSushi/xgb/randr
+github.com/BurntSushi/xgb/render
+github.com/BurntSushi/xgb/shape
+github.com/BurntSushi/xgb/shm
+github.com/BurntSushi/xgb/xfixes
+github.com/BurntSushi/xgb/xproto
+github.com/BurntSushi/xgb/xtest
+# github.com/google/uuid v1.6.0 => ./third_party/github.com/google/uuid
+## explicit; go 1.18
+github.com/google/uuid
+# github.com/gorilla/websocket v1.5.1 => ./third_party/github.com/gorilla/websocket
+## explicit; go 1.18
+github.com/gorilla/websocket
+# github.com/pion/datachannel v1.5.5 => ./third_party/github.com/pion/datachannel
+## explicit; go 1.18
+github.com/pion/datachannel
+# github.com/pion/dtls/v2 v2.2.6 => ./third_party/github.com/pion/dtls/v2
+## explicit; go 1.18
+github.com/pion/dtls/v2
+github.com/pion/dtls/v2/internal/ciphersuite
+github.com/pion/dtls/v2/internal/ciphersuite/types
+github.com/pion/dtls/v2/internal/closer
+github.com/pion/dtls/v2/internal/util
+github.com/pion/dtls/v2/pkg/crypto/ccm
+github.com/pion/dtls/v2/pkg/crypto/ciphersuite
+github.com/pion/dtls/v2/pkg/crypto/clientcertificate
+github.com/pion/dtls/v2/pkg/crypto/elliptic
+github.com/pion/dtls/v2/pkg/crypto/fingerprint
+github.com/pion/dtls/v2/pkg/crypto/hash
+github.com/pion/dtls/v2/pkg/crypto/prf
+github.com/pion/dtls/v2/pkg/crypto/signature
+github.com/pion/dtls/v2/pkg/crypto/signaturehash
+github.com/pion/dtls/v2/pkg/protocol
+github.com/pion/dtls/v2/pkg/protocol/alert
+github.com/pion/dtls/v2/pkg/protocol/extension
+github.com/pion/dtls/v2/pkg/protocol/handshake
+github.com/pion/dtls/v2/pkg/protocol/recordlayer
+# github.com/pion/ice/v2 v2.3.1 => ./third_party/github.com/pion/ice/v2
+## explicit; go 1.18
+github.com/pion/ice/v2
+github.com/pion/ice/v2/internal/atomic
+github.com/pion/ice/v2/internal/fakenet
+github.com/pion/ice/v2/internal/stun
+# github.com/pion/interceptor v0.1.12 => ./third_party/github.com/pion/interceptor
+## explicit; go 1.18
+github.com/pion/interceptor
+github.com/pion/interceptor/internal/ntp
+github.com/pion/interceptor/pkg/nack
+github.com/pion/interceptor/pkg/report
+github.com/pion/interceptor/pkg/twcc
+# github.com/pion/logging v0.2.2 => ./third_party/github.com/pion/logging
+## explicit; go 1.18
+github.com/pion/logging
+# github.com/pion/mdns v0.0.7 => ./third_party/github.com/pion/mdns
+## explicit; go 1.18
+github.com/pion/mdns
+# github.com/pion/randutil v0.1.0 => ./third_party/github.com/pion/randutil
+## explicit; go 1.18
+github.com/pion/randutil
+# github.com/pion/rtcp v1.2.10 => ./third_party/github.com/pion/rtcp
+## explicit; go 1.18
+github.com/pion/rtcp
+# github.com/pion/rtp v1.7.13 => ./third_party/github.com/pion/rtp
+## explicit; go 1.18
+github.com/pion/rtp
+github.com/pion/rtp/codecs
+github.com/pion/rtp/pkg/obu
+# github.com/pion/sctp v1.8.6 => ./third_party/github.com/pion/sctp
+## explicit; go 1.18
+github.com/pion/sctp
+# github.com/pion/sdp/v3 v3.0.6 => ./third_party/github.com/pion/sdp/v3
+## explicit; go 1.18
+github.com/pion/sdp/v3
+# github.com/pion/srtp/v2 v2.0.12 => ./third_party/github.com/pion/srtp/v2
+## explicit; go 1.18
+github.com/pion/srtp/v2
+# github.com/pion/stun v0.4.0 => ./third_party/github.com/pion/stun
+## explicit; go 1.18
+github.com/pion/stun
+github.com/pion/stun/internal/hmac
+# github.com/pion/transport/v2 v2.0.2 => ./third_party/github.com/pion/transport/v2
+## explicit; go 1.18
+github.com/pion/transport/v2
+github.com/pion/transport/v2/connctx
+github.com/pion/transport/v2/deadline
+github.com/pion/transport/v2/packetio
+github.com/pion/transport/v2/replaydetector
+github.com/pion/transport/v2/stdnet
+github.com/pion/transport/v2/utils/xor
+github.com/pion/transport/v2/vnet
+# github.com/pion/turn/v2 v2.1.0 => ./third_party/github.com/pion/turn/v2
+## explicit; go 1.18
+github.com/pion/turn/v2
+github.com/pion/turn/v2/internal/allocation
+github.com/pion/turn/v2/internal/client
+github.com/pion/turn/v2/internal/ipnet
+github.com/pion/turn/v2/internal/proto
+github.com/pion/turn/v2/internal/server
+# github.com/pion/udp/v2 v2.0.1 => ./third_party/github.com/pion/udp/v2
+## explicit; go 1.18
+github.com/pion/udp/v2
+github.com/pion/udp/v2/pkg/sync
+# github.com/pion/webrtc/v3 v3.1.56 => ./third_party/github.com/pion/webrtc/v3
+## explicit; go 1.18
+github.com/pion/webrtc/v3
+github.com/pion/webrtc/v3/internal/fmtp
+github.com/pion/webrtc/v3/internal/mux
+github.com/pion/webrtc/v3/internal/util
+github.com/pion/webrtc/v3/pkg/media
+github.com/pion/webrtc/v3/pkg/rtcerr
+# golang.org/x/crypto v0.19.0 => ./third_party/golang.org/x/crypto
+## explicit; go 1.21
+golang.org/x/crypto/argon2
+golang.org/x/crypto/blake2b
+golang.org/x/crypto/cryptobyte
+golang.org/x/crypto/cryptobyte/asn1
+golang.org/x/crypto/curve25519
+golang.org/x/crypto/curve25519/internal/field
+# golang.org/x/image v0.15.0 => ./third_party/golang.org/x/image
+## explicit; go 1.18
+golang.org/x/image/font
+golang.org/x/image/font/opentype
+golang.org/x/image/font/sfnt
+golang.org/x/image/math/fixed
+golang.org/x/image/vector
+# golang.org/x/net v0.21.0 => ./third_party/golang.org/x/net
+## explicit; go 1.21
+golang.org/x/net/bpf
+golang.org/x/net/dns/dnsmessage
+golang.org/x/net/internal/iana
+golang.org/x/net/internal/socket
+golang.org/x/net/internal/socks
+golang.org/x/net/ipv4
+golang.org/x/net/proxy
+# golang.org/x/sys v0.17.0 => ./third_party/golang.org/x/sys
+## explicit; go 1.21
+golang.org/x/sys/cpu
+golang.org/x/sys/unix
+golang.org/x/sys/windows
+# golang.org/x/text v0.14.0 => ./third_party/golang.org/x/text
+## explicit; go 1.21
+golang.org/x/text/encoding
+golang.org/x/text/encoding/charmap
+golang.org/x/text/encoding/internal
+golang.org/x/text/encoding/internal/identifier
+golang.org/x/text/transform
+# github.com/pion/webrtc/v3 => ./third_party/github.com/pion/webrtc/v3
+# github.com/pion/dtls/v2 => ./third_party/github.com/pion/dtls/v2
+# github.com/pion/ice/v2 => ./third_party/github.com/pion/ice/v2
+# github.com/pion/sdp/v3 => ./third_party/github.com/pion/sdp/v3
+# github.com/pion/srtp/v2 => ./third_party/github.com/pion/srtp/v2
+# github.com/pion/transport/v2 => ./third_party/github.com/pion/transport/v2
+# github.com/pion/turn/v2 => ./third_party/github.com/pion/turn/v2
+# github.com/pion/udp/v2 => ./third_party/github.com/pion/udp/v2
+# github.com/pion/datachannel => ./third_party/github.com/pion/datachannel
+# github.com/pion/interceptor => ./third_party/github.com/pion/interceptor
+# github.com/pion/logging => ./third_party/github.com/pion/logging
+# github.com/pion/mdns => ./third_party/github.com/pion/mdns
+# github.com/pion/randutil => ./third_party/github.com/pion/randutil
+# github.com/pion/rtcp => ./third_party/github.com/pion/rtcp
+# github.com/pion/rtp => ./third_party/github.com/pion/rtp
+# github.com/pion/sctp => ./third_party/github.com/pion/sctp
+# github.com/pion/stun => ./third_party/github.com/pion/stun
+# github.com/google/uuid => ./third_party/github.com/google/uuid
+# github.com/gorilla/websocket => ./third_party/github.com/gorilla/websocket
+# github.com/BurntSushi/xgb => ./third_party/github.com/BurntSushi/xgb
+# golang.org/x/crypto => ./third_party/golang.org/x/crypto
+# golang.org/x/net => ./third_party/golang.org/x/net
+# golang.org/x/sys => ./third_party/golang.org/x/sys
+# golang.org/x/text => ./third_party/golang.org/x/text
+# golang.org/x/image => ./third_party/golang.org/x/image

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversa - Rifty</title>
+<link rel="icon" type="image/svg+xml" href="conversa.svg">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="chat.css">
+<style>
+body{height:100vh;overflow:hidden}
+#chat{flex:1;width:100%;max-width:720px;margin:0 auto}
+@media(min-width:721px){#chat{border:1px solid var(--linha);border-width:0 1px}}
+.fora{margin:auto;padding:24px;text-align:center;color:var(--nevoa)}
+</style>
+</head>
+<body>
+<section id="chat" aria-label="Conversa"></section>
+<script src="chat.js"></script>
+<script>
+/* Chat em janela própria. ?lado=saida = o chat de quem acessa; senão, de quem é acessado. */
+let ws,fim=false;
+const lado=new URLSearchParams(location.search).get('lado')==='saida'?'saida':'entrada';
+const manda=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
+const chat=criarChat(document.getElementById('chat'),{lado,manda,
+  encerrar:lado==='entrada'?()=>manda({a:'expulsar'}):undefined,
+  aoMudar:e=>{document.title=(e.novas?'('+e.novas+') ':'')+'Conversa - Rifty'}});
+function ligar(){
+  ws=new WebSocket(location.href.replace(/^http/,'ws').replace(/[^/]*$/,'')+'ws?conversa='+lado);
+  ws.onopen=()=>chat.religou();
+  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='fechar')fechar();else chat.receber(m)};
+  ws.onclose=()=>{if(fim)return;chat.receber({t:'chatEstado',lado,com:'',ativo:false,entregue:0,visto:0,novas:0});setTimeout(ligar,1500)};
+}
+/* o chat foi aberto de novo em outra janela. Se o navegador não deixar fechar esta, avisa. */
+function fechar(){fim=true;ws.close();close();setTimeout(()=>{const p=document.createElement('p');p.className='fora';p.textContent='O chat está aberto em outra janela. Pode fechar esta.';document.body.replaceChildren(p)},300)}
+chat.abrir();ligar();
+if(outerWidth>600)try{resizeTo(420,640)}catch{}
+</script>
+</body>
+</html>
