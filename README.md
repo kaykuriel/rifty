@@ -1,6 +1,5 @@
-<!-- Coloque o logo em docs/logo.png para ele aparecer aqui -->
 <p align="center">
-  <img src="docs/logo.png" alt="Rifty" width="140" onerror="this.style.display='none'">
+  <img src="docs/logo.png" alt="Rifty" width="120">
 </p>
 
 <h1 align="center">Rifty</h1>
