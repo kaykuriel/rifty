@@ -42,7 +42,7 @@ jobs:
           set -e
           V="${{ steps.v.outputs.n }}"
           mkdir -p dist/Rifty
-          cp LEIA-ME.txt LICENCAS.txt dist/Rifty/
+          for doc in LEIA-ME.txt LICENCAS.txt; do [ -f "$doc" ] && cp "$doc" dist/Rifty/ || true; done
 
           # Linux x86_64
           go build -trimpath -ldflags "-s -w" -o dist/Rifty/rifty .

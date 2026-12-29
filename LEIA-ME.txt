@@ -1,0 +1,5 @@
+Rifty 1.0.12 para Linux x86-64
+
+Extraia o pacote, abra um terminal na pasta Rifty e execute ./rifty instalar. A instalação é por usuário. Depois, abra Rifty pelo menu de aplicativos.
+
+Depois de confirmar a nova versão em execução, o instalador remove pacotes antigos reconhecidos deste sistema da pasta de distribuição e executáveis antigos reconhecidos nas pastas de extração do Rifty. Ele confere o conteúdo antes de remover. Os dados da conta, o código-fonte e os pacotes do outro sistema são preservados.
