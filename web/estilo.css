@@ -243,3 +243,40 @@ dialog .pe button:first-child{margin-right:auto}
 @media(max-width:700px){.ac{grid-template-columns:1fr 1fr;gap:2px 16px}}
 @media(max-width:480px){.titulo{flex-wrap:wrap}.titulo h1{flex:1 0 100%}.titulo button:not(.so){flex:1;justify-content:center}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* --- Mouse e teclado (Mickey) --- */
+.mk-wrap{display:flex;flex-direction:column;gap:16px;max-width:900px}
+.mk-sub{max-width:720px;line-height:22px}
+.mk-tray{padding:16px 18px}
+.mk-tray-h{display:flex;gap:10px;align-items:baseline;color:var(--nevoa);font-size:13px;margin-bottom:12px}
+.mk-tray-h small{color:#5a636a}
+.mk-pool{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;align-content:flex-start}
+.mk-pool:empty::before{content:"Todos já posicionados";color:#4a5258;font-size:13px;align-self:center}
+.mk-chip{display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 14px;border:1px solid var(--linha);border-radius:9px;background:rgba(255,255,255,.035);color:var(--gelo);cursor:grab;user-select:none;font-weight:500;transition:border-color .15s,background .15s}
+.mk-chip:hover{border-color:var(--borda);background:rgba(255,255,255,.06)}
+.mk-chip:active{cursor:grabbing}
+.mk-chip.arrastando{opacity:.35}
+.mk-chip .pt{width:7px;height:7px;border-radius:50%;background:var(--verde);flex:none}
+.mk-chip .pt.off{background:none;border:1.5px solid #4a5258}
+.mk-add{display:flex;gap:8px;margin-top:14px}
+.mk-add input{flex:1;min-width:0;height:40px;padding:0 13px;border:1px solid var(--linha);border-radius:9px;background:var(--fundo);color:var(--gelo);outline:none;transition:border-color .15s}
+.mk-add input:focus{border-color:var(--borda)}
+.mk-stage{padding:30px 24px;background:radial-gradient(900px 260px at 50% 118%,rgba(255,255,255,.025),transparent),var(--painel)}
+.mk-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,100px);gap:14px;max-width:640px;margin:0 auto}
+.mk-slot{border:1px dashed var(--linha);border-radius:14px;background:rgba(255,255,255,.012);display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s}
+.mk-slot[data-lado=c]{grid-area:1/2}
+.mk-slot[data-lado=e]{grid-area:2/1}
+.mk-slot[data-lado=d]{grid-area:2/3}
+.mk-slot[data-lado=b]{grid-area:3/2}
+.mk-hint{color:#464e54;font-size:12px}
+.mk-slot.sobre{border-color:var(--gelo);border-style:solid;background:rgba(255,255,255,.06)}
+.mk-slot:has(.mk-chip) .mk-hint{display:none}
+.mk-slot .mk-chip{width:calc(100% - 20px);min-height:66px;justify-content:center;border-radius:12px;background:rgba(255,255,255,.05)}
+.mk-me{grid-area:2/2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid var(--borda);border-radius:14px;color:var(--gelo);font-weight:600;background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.mk-me svg path{fill:var(--gelo)}
+.mk-acoes{display:flex;align-items:center;justify-content:flex-end;gap:16px;min-height:40px}
+.mk-acoes .nota2{margin:0 auto 0 0}
+.mk-on{display:flex;align-items:center;gap:14px;padding:16px 20px;max-width:900px}
+.mk-on b{display:block}
+.mk-on small{color:var(--nevoa)}
+.mk-on button{margin-left:auto}

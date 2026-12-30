@@ -31,15 +31,28 @@
 
 <main id="p3" role="tabpanel" aria-labelledby="aba3" hidden>
   <div class="titulo"><h1>Mouse e teclado</h1></div>
-  <section class="caixa" id="mk-livre">
-    <p>Use <b>um só mouse e teclado</b> em dois computadores que estão lado a lado, cada um na sua própria tela. Leve o cursor até a borda e ele passa pro outro. Sem vídeo, diferente do acesso à tela.</p>
-    <div class="campo"><label for="mk-codigo">Código do outro computador</label><input id="mk-codigo" maxlength="20" placeholder="XXXX-XXXX-XXXX" autocomplete="off"></div>
-    <div class="campo"><label for="mk-borda">Onde fica a tela do outro</label><select id="mk-borda"><option value="d">À direita</option><option value="e">À esquerda</option><option value="c">Em cima</option><option value="b">Embaixo</option></select></div>
-    <p class="nota2" id="mk-erro" role="status"></p>
-    <div class="pe"><button class="forte" id="mk-ligar">Ligar</button></div>
-  </section>
-  <section class="caixa" id="mk-salvos" hidden><h2 class="parte" style="margin-top:0">Ou escolha um que você já salvou</h2><div id="mk-lista"></div></section>
-  <section class="caixa agora" id="mk-ativo" hidden>
+  <div id="mk-livre" class="mk-wrap">
+    <p class="mk-sub">Um só mouse e teclado em vários computadores, cada um na sua tela. <b>Arraste cada PC pra onde ele fica</b>, do lado do seu. O cursor atravessa a borda e passa pro outro. Sem vídeo.</p>
+    <section class="caixa mk-tray">
+      <div class="mk-tray-h">Não posicionados <small>arraste pro lado do seu PC</small></div>
+      <div id="mk-pool" class="mk-pool"></div>
+      <div class="mk-add"><input id="mk-codigo" maxlength="20" placeholder="Código de outro PC" autocomplete="off"><button class="leve" id="mk-addbtn">Adicionar</button></div>
+    </section>
+    <section class="caixa mk-stage">
+      <div class="mk-grid">
+        <div class="mk-slot" data-lado="c"><span class="mk-hint">em cima</span></div>
+        <div class="mk-slot" data-lado="e"><span class="mk-hint">à esquerda</span></div>
+        <div class="mk-me"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 2l9 3.5-3.6 1.4L10 11.5 8.3 12 6.7 8.3 4 10z"/></svg><span>Este computador</span></div>
+        <div class="mk-slot" data-lado="d"><span class="mk-hint">à direita</span></div>
+        <div class="mk-slot" data-lado="b"><span class="mk-hint">embaixo</span></div>
+      </div>
+    </section>
+    <div class="mk-acoes">
+      <p class="nota2" id="mk-erro" role="status"></p>
+      <button class="forte" id="mk-ligar" disabled>Ligar</button>
+    </div>
+  </div>
+  <section class="caixa agora mk-on" id="mk-ativo" hidden>
     <i class="ponto"></i>
     <div><b id="mk-nome"></b><small id="mk-dica"></small></div>
     <button class="baixo forte" id="mk-desligar">Desligar</button>
