@@ -20,18 +20,18 @@ import (
 
 // recado é o que passa pelo ponto de encontro (sempre cifrado).
 type recado struct {
-	T    string  `json:"t"` // ola, espera, aceito, recusado, ocupado, oferta, resposta
-	Sid  []byte  `json:"sid"`
-	Rnd  []byte  `json:"rnd,omitempty"`
-	Nome string  `json:"nome,omitempty"`
-	SO   string  `json:"so,omitempty"`
-	SDP  string  `json:"sdp,omitempty"`
-	Modo string  `json:"modo,omitempty"` // "senha" pede entrada sem ninguém aceitar
-	Sal  []byte  `json:"sal,omitempty"`
-	Mac  []byte  `json:"mac,omitempty"`
-	Info *infoPC `json:"info,omitempty"`
-	Chat   bool `json:"chat,omitempty"` // sabe conversar (0.9 ou mais novo)
-	Mickey bool `json:"mk,omitempty"`   // conexão do modo mouse e teclado (sem vídeo)
+	T      string  `json:"t"` // ola, espera, aceito, recusado, ocupado, oferta, resposta
+	Sid    []byte  `json:"sid"`
+	Rnd    []byte  `json:"rnd,omitempty"`
+	Nome   string  `json:"nome,omitempty"`
+	SO     string  `json:"so,omitempty"`
+	SDP    string  `json:"sdp,omitempty"`
+	Modo   string  `json:"modo,omitempty"` // "senha" pede entrada sem ninguém aceitar
+	Sal    []byte  `json:"sal,omitempty"`
+	Mac    []byte  `json:"mac,omitempty"`
+	Info   *infoPC `json:"info,omitempty"`
+	Chat   bool    `json:"chat,omitempty"` // sabe conversar (0.9 ou mais novo)
+	Mickey bool    `json:"mk,omitempty"`   // conexão do modo mouse e teclado (sem vídeo)
 	// depois de recusas seguidas: em quantos segundos dá para pedir de novo
 	Espera int `json:"espera,omitempty"`
 }
@@ -226,19 +226,19 @@ type anfitriao struct {
 	resposta   string
 	negociando bool
 
-	fim     chan struct{}
-	umaVez  sync.Once
-	ritmo   *ritmo
+	fim      chan struct{}
+	umaVez   sync.Once
+	ritmo    *ritmo
 	mk       *mickey // modo Mickey (este lado injeta)
 	mkMu     sync.Mutex
 	soMickey bool // o pedido veio do modo mouse e teclado (só aceitar/recusar)
 	telaMu   sync.Mutex
-	monitor int
-	refazer bool
-	png     bool // quem vê entende PNG
-	meia    bool // quem vê tem uma tela pequena: manda na metade do tamanho
-	comecou sync.Once
-	pronto  chan struct{}
+	monitor  int
+	refazer  bool
+	png      bool // quem vê entende PNG
+	meia     bool // quem vê tem uma tela pequena: manda na metade do tamanho
+	comecou  sync.Once
+	pronto   chan struct{}
 
 	clipMu        sync.Mutex
 	clipMarca     string // o que nós mesmos pusemos na área de transferência
@@ -938,20 +938,20 @@ func (s *anfitriao) mandarQuadro(n uint32, b []byte) error {
 
 type visitante struct {
 	enlace
-	a      *app
-	k      *chaves
-	sid    []byte
-	fase   string
-	nome   string
-	so     string
-	fim    chan struct{}
-	umaVez sync.Once
-	info   *comando
-	via    string
-	senha  string
-	mk     *mickey // modo Mickey (este lado captura)
-	mkMu   sync.Mutex
-	mkModo bool // conexão só para o modo Mickey (sem vídeo)
+	a       *app
+	k       *chaves
+	sid     []byte
+	fase    string
+	nome    string
+	so      string
+	fim     chan struct{}
+	umaVez  sync.Once
+	info    *comando
+	via     string
+	senha   string
+	mk      *mickey // modo Mickey (este lado captura)
+	mkMu    sync.Mutex
+	mkModo  bool // conexão só para o modo Mickey (sem vídeo)
 	mkBorda byte
 
 	codigo    string
@@ -1379,7 +1379,7 @@ func (v *visitante) rodar(codigo string) {
 			v.a.hub.json(map[string]interface{}{"t": c.T, "texto": limpar(c.C, 300)})
 		case "mk-pronto":
 			v.mickeyPronto()
-		case "mk-sai":
+		case "mk-sai", "mk-clip":
 			v.mkMu.Lock()
 			m := v.mk
 			v.mkMu.Unlock()

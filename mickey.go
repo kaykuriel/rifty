@@ -72,7 +72,7 @@ func oposta(b byte) byte {
 
 // eventoMk é um evento vindo da captura do sistema (lado servidor).
 type eventoMk struct {
-	tipo  string // "mover", "botao", "roda", "tecla", "borda"
+	tipo   string // "mover", "botao", "roda", "tecla", "borda"
 	dx, dy int
 	b      int
 	baixo  bool
@@ -106,6 +106,10 @@ type mickey struct {
 	aqui    bool // o controle está neste cliente
 	entrada byte // por qual borda o cursor entra aqui (oposta à do servidor)
 
+	// área de transferência compartilhada (os dois lados): copiou num PC, cola no outro
+	clipMu    sync.Mutex
+	clipMarca string // marca do último texto que escrevemos/mandamos, para não ecoar
+
 	parar chan struct{}
 }
 
@@ -118,6 +122,7 @@ func iniciarServidorMk(manda func(comando), borda byte) (*mickey, error) {
 	}
 	m := &mickey{manda: manda, borda: borda, cap: cap, parar: make(chan struct{})}
 	go m.lacoServidor()
+	go m.vigiarClip()
 	return m, nil
 }
 
@@ -159,6 +164,11 @@ func (m *mickey) lacoServidor() {
 			case "mover":
 				adx += e.dx
 				ady += e.dy
+				// movimento grande (flick rápido): manda na hora, sem esperar o tick,
+				// pra não acumular atraso justamente quando mais se nota
+				if adx > 48 || adx < -48 || ady > 48 || ady < -48 {
+					esvaziar()
+				}
 			case "botao":
 				esvaziar() // garante que o clique chega depois do movimento
 				m.manda(comando{T: "mk-btn", B: e.b, V: e.baixo})
@@ -196,7 +206,45 @@ func iniciarClienteMk(manda func(comando)) (*mickey, error) {
 	// a borda de entrada é definida a cada passagem, pela mensagem mk-entra
 	m := &mickey{manda: manda, ent: e, w: w, h: h, parar: make(chan struct{})}
 	m.vx, m.vy = w/2, h/2
+	go m.vigiarClip()
 	return m, nil
+}
+
+// vigiarClip espelha a área de transferência (texto) entre os dois computadores:
+// quando algo é copiado aqui, manda para o outro lado; o que chega é escrito aqui.
+// Vale para os dois papéis (quem captura e quem injeta).
+func (m *mickey) vigiarClip() {
+	cb, err := clip()
+	if err != nil {
+		return // sem área de transferência disponível (ex.: Wayland sem suporte): segue sem
+	}
+	for len(cb.Mudou()) > 0 {
+		<-cb.Mudou()
+	}
+	for cb.Viva() {
+		select {
+		case <-m.parar:
+			return
+		case <-cb.Mudou():
+		case <-time.After(3 * time.Second):
+			continue
+		}
+		time.Sleep(80 * time.Millisecond) // deixa o sistema assentar o conteúdo
+		t, err := lerClip()
+		if err != nil || t.oculto || t.tipo != "texto" || len(t.dados) == 0 || len(t.dados) > 256<<10 {
+			continue
+		}
+		mc := t.marca()
+		m.clipMu.Lock()
+		repetido := mc == m.clipMarca
+		if !repetido {
+			m.clipMarca = mc
+		}
+		m.clipMu.Unlock()
+		if !repetido {
+			m.manda(comando{T: "mk-clip", C: string(t.dados)})
+		}
+	}
 }
 
 // setBorda muda ao vivo a borda de passagem no lado que captura (0 = nenhuma).
@@ -277,6 +325,12 @@ func (m *mickey) Receber(c comando) {
 		m.mu.Lock()
 		m.aqui = false
 		m.mu.Unlock()
+	case "mk-clip": // chegou texto copiado no outro computador: escreve aqui
+		t := conteudo{tipo: "texto", dados: []byte(c.C)}
+		m.clipMu.Lock()
+		m.clipMarca = t.marca() // marca antes de escrever, para o vigia não devolver
+		m.clipMu.Unlock()
+		escreverClip(t)
 	case "mk-move":
 		m.mu.Lock()
 		if m.aqui {

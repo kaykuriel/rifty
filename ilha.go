@@ -97,7 +97,7 @@ func (c *cartao) botaoRedondo(x, y, w, h, r float64, texto, acao, tipo, sobre st
 	fundo, letra := corFundo, corGelo
 	switch {
 	case tipo == "forte" && em:
-		fundo, letra = corAzul, corEscuro
+		fundo, letra = corGeloSob, corEscuro // apertado: cinza levemente apagado, sem azul
 	case tipo == "forte":
 		fundo, letra = corGelo, corEscuro
 	case em:
@@ -171,7 +171,7 @@ func montarAviso(v vista, esc, m float64, sobre string) *cartao {
 	} else if v.controle {
 		resto = " está vendo e controlando"
 	}
-	lfim, lchat := largura("Encerrar", 500, 14, 0)+28, 0.0
+	lchat := 0.0 // o "Encerrar" agora fica só no painel do Rifty (seção "agora")
 	if v.chat {
 		lchat = largura("Chat", 500, 14, 0) + 16 + 8 + 24
 		if v.novas > 0 {
@@ -180,7 +180,7 @@ func montarAviso(v vista, esc, m float64, sobre string) *cartao {
 	}
 	w := 0.0
 	if v.aviso {
-		w = pad + 16 + largura(nome, 600, 14, 0) + largura(resto, 400, 14, 0) + 20 + lchat + 6 + lfim + 8
+		w = pad + 16 + largura(nome, 600, 14, 0) + largura(resto, 400, 14, 0) + 20 + lchat + 8
 	}
 	var linhas []string
 	h := 0.0
@@ -213,10 +213,8 @@ func montarAviso(v vista, esc, m float64, sobre string) *cartao {
 		if v.recado == "" {
 			rb = (alt - 16) / 2 // acompanha a curva da pílula
 		}
-		bx := m + w - 8 - lfim
-		c.botaoRedondo(bx, y+8, lfim, alt-16, rb, "Encerrar", "encerrar", "forte", sobre)
+		bx := m + w - 8 - lchat
 		if v.chat {
-			bx -= 6 + lchat
 			if sobre == "chat" {
 				c.f.caixa(bx, y+8, lchat, alt-16, rb, corAlto)
 			}
