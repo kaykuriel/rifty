@@ -236,6 +236,7 @@ func (a *app) servirWS(w http.ResponseWriter, r *http.Request) {
 			Obs       string  `json:"obs"`
 			Lado      string  `json:"lado"`
 			Texto     string  `json:"texto"`
+			Borda     string  `json:"borda"`
 			N         uint32  `json:"n"`
 		}
 		_, b, err := c.ReadMessage()
@@ -329,6 +330,14 @@ func (a *app) servirWS(w http.ResponseWriter, r *http.Request) {
 		case "trazer":
 			if v := a.visitaAtiva(); v != nil {
 				v.trazer()
+			}
+		case "mickey":
+			if v := a.visitaAtiva(); v != nil {
+				if m.V {
+					go v.ligarMickey(bordaDe(m.Borda))
+				} else {
+					go v.desligarMickey()
+				}
 			}
 		case "cancelarArq":
 			if v := a.visitaAtiva(); v != nil && v.arq != nil {

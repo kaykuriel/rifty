@@ -228,6 +228,8 @@ type anfitriao struct {
 	fim     chan struct{}
 	umaVez  sync.Once
 	ritmo   *ritmo
+	mk      *mickey // modo Mickey (este lado injeta)
+	mkMu    sync.Mutex
 	telaMu  sync.Mutex
 	monitor int
 	refazer bool
@@ -523,6 +525,7 @@ func (s *anfitriao) encerrar(motivo string) {
 	s.umaVez.Do(func() {
 		close(s.fim)
 		registrar("acesso de %s encerrado: %s", s.nome, motivo)
+		s.fecharMickey()
 		s.a.conversas["entrada"].desligar(s)
 		s.a.mu.Lock()
 		if s.avisa && s.estado == "ativo" && s.a.entrada == s {
@@ -572,6 +575,10 @@ func (s *anfitriao) comando2(b []byte) {
 	if s.a.conversas["entrada"].recebeu(c) {
 		return
 	}
+	if strings.HasPrefix(c.T, "mk-") {
+		s.tratarMickey(c)
+		return
+	}
 	switch c.T {
 	case "ack":
 		s.ritmo.confirmar(c.N)
@@ -608,6 +615,44 @@ func (s *anfitriao) comando2(b []byte) {
 			s.clipMu.Unlock()
 			s.a.controle(s, c)
 		}
+	}
+}
+
+// tratarMickey cuida do modo Mickey no lado controlado (que injeta).
+func (s *anfitriao) tratarMickey(c comando) {
+	switch c.T {
+	case "mk-iniciar":
+		if !s.controle {
+			return
+		}
+		s.mkMu.Lock()
+		if s.mk == nil {
+			if m, err := iniciarClienteMk(s.enlace.comando, bordaDe(c.C)); err == nil {
+				s.mk = m
+			} else {
+				s.enlace.comando(comando{T: "mk-erro", C: err.Error()})
+			}
+		}
+		s.mkMu.Unlock()
+	case "mk-fim":
+		s.fecharMickey()
+	default:
+		s.mkMu.Lock()
+		m := s.mk
+		s.mkMu.Unlock()
+		if m != nil {
+			m.Receber(c)
+		}
+	}
+}
+
+func (s *anfitriao) fecharMickey() {
+	s.mkMu.Lock()
+	m := s.mk
+	s.mk = nil
+	s.mkMu.Unlock()
+	if m != nil {
+		m.Fechar()
 	}
 }
 
@@ -883,6 +928,8 @@ type visitante struct {
 	info   *comando
 	via    string
 	senha  string
+	mk     *mickey // modo Mickey (este lado captura)
+	mkMu   sync.Mutex
 
 	codigo    string
 	salvo     string    // id na agenda, se estiver salvo
@@ -950,6 +997,36 @@ func (v *visitante) definir(fase string) {
 
 func (v *visitante) encerrar(motivo string) { v.encerrarPedindo(motivo, false) }
 
+// ligarMickey começa o modo Mickey com este computador como o que captura o
+// mouse/teclado; o outro lado passa a receber e injetar.
+func (v *visitante) ligarMickey(borda byte) {
+	v.mkMu.Lock()
+	defer v.mkMu.Unlock()
+	if v.mk != nil {
+		return
+	}
+	m, err := iniciarServidorMk(v.enlace.comando, borda)
+	if err != nil {
+		v.a.hub.json(map[string]string{"t": "mickey", "fase": "erro", "erro": err.Error()})
+		return
+	}
+	v.mk = m
+	v.enlace.comando(comando{T: "mk-iniciar", C: string(borda)})
+	v.a.hub.json(map[string]string{"t": "mickey", "fase": "ligado"})
+}
+
+func (v *visitante) desligarMickey() {
+	v.mkMu.Lock()
+	m := v.mk
+	v.mk = nil
+	v.mkMu.Unlock()
+	if m != nil {
+		v.enlace.comando(comando{T: "mk-fim"})
+		m.Fechar()
+	}
+	v.a.hub.json(map[string]string{"t": "mickey", "fase": "desligado"})
+}
+
 const insistencia = 5 * time.Minute
 
 // caiu trata falha de rede. Se a entrada foi com senha, tenta voltar sozinho por
@@ -1003,6 +1080,12 @@ func (v *visitante) caiu(motivo string) {
 func (v *visitante) encerrarPedindo(motivo string, senha bool) {
 	v.umaVez.Do(func() {
 		close(v.fim)
+		v.mkMu.Lock()
+		if v.mk != nil {
+			v.mk.Fechar()
+			v.mk = nil
+		}
+		v.mkMu.Unlock()
 		v.a.mu.Lock()
 		if v.a.saida == v {
 			v.a.saida = nil
@@ -1241,6 +1324,16 @@ func (v *visitante) rodar(codigo string) {
 			v.a.hub.json(map[string]string{"t": "cursor", "c": limpar(c.C, 20)})
 		case "aviso", "erro":
 			v.a.hub.json(map[string]interface{}{"t": c.T, "texto": limpar(c.C, 300)})
+		case "mk-sai":
+			v.mkMu.Lock()
+			m := v.mk
+			v.mkMu.Unlock()
+			if m != nil {
+				m.Receber(c)
+			}
+		case "mk-erro":
+			v.a.hub.json(map[string]string{"t": "mickey", "fase": "erro", "erro": limpar(c.C, 300)})
+			v.desligarMickey()
 		}
 	})
 	var quadro []byte

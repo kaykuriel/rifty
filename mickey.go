@@ -27,6 +27,23 @@ const (
 	bordaBaixo = 'b'
 )
 
+// bordaDe lê a borda a partir do texto do painel ("d","e","c","b").
+func bordaDe(s string) byte {
+	if s == "" {
+		return bordaDir
+	}
+	switch s[0] {
+	case bordaEsq:
+		return bordaEsq
+	case bordaCima:
+		return bordaCima
+	case bordaBaixo:
+		return bordaBaixo
+	default:
+		return bordaDir
+	}
+}
+
 // oposta devolve a borda por onde o cursor entra no outro computador.
 func oposta(b byte) byte {
 	switch b {

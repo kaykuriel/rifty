@@ -22,6 +22,7 @@ function ligar(){
     else if(m.t==='acessos'){acessos=m.l;historico()}
     else if(m.t==='abrirchat'){if(m.lado==='saida'){if(vendo&&typeof abrirChat==='function')abrirChat()}else abrirLocal()}
     else if(m.lado){chat.receber(m);chatLocal.receber(m)}
+    else if(m.t==='mickey')mickeyEstado(m);
     else if(m.t==='atual')att(m);
     else if(m.t==='ajuste')ajuste(m);
   };
@@ -50,7 +51,7 @@ function mostrar(){
     controla=s.controle;
     const p=pcs.find(p=>p.id===s.pc);
     $('quem').replaceChildren(...[p?p.nome:s.nome,s.comSenha?'Não supervisionado':'Normal',s.so,s.via&&s.via[0].toUpperCase()+s.via.slice(1),controla?'':'Só visualização'].filter(Boolean).map((t,i)=>el(i?'span':'b',t==='Só visualização'?'so':'',t)));
-    $('cad').hidden=!controla;$('salvar').hidden=!!p;$('arquivos').hidden=!s.arq;$('conversar').hidden=!s.chat;
+    $('cad').hidden=!controla;$('mickey').hidden=!controla;$('salvar').hidden=!!p;$('arquivos').hidden=!s.arq;$('conversar').hidden=!s.chat;
     const ms=s.telas||[],sel=$('monitor');sel.hidden=ms.length<2;
     if(sel.options.length!==ms.length)sel.replaceChildren(...ms.map((m,i)=>new Option(m.nome+' ('+m.w+'×'+m.h+')',i)));
     if(!vendo||congelada){if(!vendo)limparTela();vendo=true;congelada=false;reduzido=false;$('busca').value='';tela.style.cursor='';
@@ -390,6 +391,24 @@ addEventListener('paste',e=>{ /* colar um código em qualquer lugar da tela já 
 
 /* ---- campos e botões ---- */
 $('sair').onclick=()=>manda({a:'desconectar'});
+let mkLigado=false;
+$('mickey').onclick=()=>{
+  if(mkLigado){manda({a:'mickey',v:false});return}
+  menu($('mickey'),[
+    'Onde fica a tela do outro computador?',
+    ['À direita',()=>manda({a:'mickey',v:true,borda:'d'})],
+    ['À esquerda',()=>manda({a:'mickey',v:true,borda:'e'})],
+    ['Em cima',()=>manda({a:'mickey',v:true,borda:'c'})],
+    ['Embaixo',()=>manda({a:'mickey',v:true,borda:'b'})],
+  ]);
+};
+function mickeyEstado(m){
+  const b=$('mickey');
+  if(m.fase==='ligado'){mkLigado=true;b.setAttribute('aria-pressed','true');
+    dica('Mouse e teclado compartilhado ligado. Leve o cursor até a borda para passar pro outro computador. Se precisar, a tecla Pause traz o controle de volta.')}
+  else if(m.fase==='erro'){mkLigado=false;b.setAttribute('aria-pressed','false');dica('Não deu para ligar: '+(m.erro||'tente de novo'))}
+  else{mkLigado=false;b.setAttribute('aria-pressed','false');dica('Mouse e teclado compartilhado desligado.')}
+}
 $('cancelar').onclick=()=>{if(est.saida)manda({a:'desconectar'});else{erro='';mostrar()}};
 $('sempre').onchange=e=>{$('sempre').disabled=true;manda({a:'sempre',v:e.target.checked})};
 $('buscaratt').onclick=()=>manda({a:'atualizar'});
