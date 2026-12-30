@@ -70,7 +70,9 @@ type msgWin struct {
 
 // scanParaCod inverte o map teclas: do scan code (set 1, com marca de estendido no
 // bit 16) para o nome neutro da tecla, que o outro lado reconverte para a sua plataforma.
-var scanParaCod = func() map[uint32]string {
+// tardio (OnceValue): o "teclas" só é preenchido num init(), depois dos vars de
+// pacote — construir na hora deixaria este mapa vazio e o teclado não funcionaria.
+var scanParaCod = sync.OnceValue(func() map[uint32]string {
 	m := map[uint32]string{}
 	for nome, t := range teclas {
 		k := uint32(t.scan)
@@ -82,7 +84,7 @@ var scanParaCod = func() map[uint32]string {
 		}
 	}
 	return m
-}()
+})
 
 type capWinMk struct {
 	borda byte
@@ -109,6 +111,15 @@ func capMkAtivo() *capWinMk {
 
 func telaPrimaria() (int, int) {
 	return metrica(0), metrica(1) // SM_CXSCREEN, SM_CYSCREEN
+}
+
+// telaVirtual é a área de trabalho inteira (todos os monitores juntos).
+func telaVirtual() (int, int) {
+	w, h := metrica(78), metrica(79) // SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN
+	if w < 2 || h < 2 {
+		return telaPrimaria()
+	}
+	return w, h
 }
 
 func novaCapturaMickey(borda byte) (capturaMickey, error) {
@@ -321,7 +332,7 @@ func mkKeyProc(nCode, wParam, lParam uintptr) uintptr {
 	if kb.Flags&llkhfExtended != 0 {
 		k |= 0x10000
 	}
-	if cod, ok := scanParaCod[k]; ok {
+	if cod, ok := scanParaCod()[k]; ok {
 		c.envia(eventoMk{tipo: "tecla", cod: cod, baixo: baixo})
 	}
 	return 1 // suprime o evento local

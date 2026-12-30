@@ -198,7 +198,7 @@ func iniciarClienteMk(manda func(comando)) (*mickey, error) {
 	if err != nil {
 		return nil, err
 	}
-	w, h := telaPrimaria()
+	w, h := telaVirtual() // a área inteira: assim o cursor alcança todos os monitores
 	if w < 2 || h < 2 {
 		e.Fechar()
 		return nil, errTelaMk
@@ -302,7 +302,7 @@ func (m *mickey) moverCursor(dx, dy int) {
 func (m *mickey) injetarPos() {
 	x := uint16(m.vx * 65535 / max(1, m.w-1))
 	y := uint16(m.vy * 65535 / max(1, m.h-1))
-	m.ent.Mover(0, x, y)
+	m.ent.MoverVirtual(x, y) // área inteira: alcança o segundo monitor
 }
 
 // Receber trata um comando vindo do outro computador (vale para os dois papéis).

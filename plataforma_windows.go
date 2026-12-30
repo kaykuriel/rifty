@@ -247,6 +247,12 @@ func (*entWin) Mover(i int, x, y uint16) {
 	mouse(int32(ax), int32(ay), 0, 0x0001|0x8000|0x4000)
 }
 
+// MoverVirtual posiciona na área de trabalho inteira: 0..65535 cobre todos os
+// monitores (o flag VIRTUALDESK mapeia a faixa na tela virtual completa).
+func (*entWin) MoverVirtual(x, y uint16) {
+	mouse(int32(x), int32(y), 0, 0x0001|0x8000|0x4000)
+}
+
 func (*entWin) Botao(b int, baixo bool) {
 	f := map[int][2]uint32{0: {0x02, 0x04}, 1: {0x20, 0x40}, 2: {0x08, 0x10}}[b]
 	if baixo {

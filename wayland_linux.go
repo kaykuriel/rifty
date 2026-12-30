@@ -589,6 +589,10 @@ func (e *entWl) Mover(i int, x, y uint16) {
 	e.w.enviar(p, 4)
 }
 
+// MoverVirtual no Wayland mira a saída primária (um ponteiro virtual é por saída;
+// cobrir várias saídas de uma vez ainda não dá). Serve ao cliente de uma tela só.
+func (e *entWl) MoverVirtual(x, y uint16) { e.Mover(0, x, y) }
+
 func (e *entWl) Botao(b int, baixo bool) {
 	cod := []uint32{0x110, 0x112, 0x111}[b]
 	e.w.enviar(e.atual, 2, e.t(), cod, b01(baixo))

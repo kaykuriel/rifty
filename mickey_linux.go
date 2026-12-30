@@ -43,8 +43,10 @@ const (
 var errSemInput = errors.New("não consegui ler o mouse/teclado em /dev/input. No Arch, rode uma vez: sudo usermod -aG input $USER — e reinicie a sessão")
 
 // evdevParaCod inverte o map teclas: do código evdev para o nome neutro da tecla,
-// que o outro lado reconverte para a sua plataforma.
-var evdevParaCod = func() map[uint32]string {
+// que o outro lado reconverte para a sua plataforma. É tardio (OnceValue) porque
+// o "teclas" só é preenchido num init(), que roda depois dos vars de pacote —
+// construir na hora deixaria este mapa vazio e o teclado não funcionaria.
+var evdevParaCod = sync.OnceValue(func() map[uint32]string {
 	m := map[uint32]string{}
 	for nome, t := range teclas {
 		if _, existe := m[t.evdev]; !existe {
@@ -52,7 +54,7 @@ var evdevParaCod = func() map[uint32]string {
 		}
 	}
 	return m
-}()
+})
 
 // telaPrimaria devolve o tamanho da tela primária, reaproveitando a captura de
 // tela que já existe (serve para posicionar o cursor e detectar a borda).
@@ -67,6 +69,31 @@ func telaPrimaria() (int, int) {
 		return 0, 0
 	}
 	return ms[0].W, ms[0].H
+}
+
+// telaVirtual aproxima a área de trabalho inteira. Sem a posição de cada monitor,
+// assume o arranjo mais comum (lado a lado): soma as larguras e pega a maior altura.
+func telaVirtual() (int, int) {
+	cap, err := novaCaptura()
+	if err != nil {
+		return 0, 0
+	}
+	defer cap.Fechar()
+	ms := cap.Monitores()
+	if len(ms) == 0 {
+		return 0, 0
+	}
+	if len(ms) == 1 {
+		return ms[0].W, ms[0].H
+	}
+	w, h := 0, 0
+	for _, m := range ms {
+		w += m.W
+		if m.H > h {
+			h = m.H
+		}
+	}
+	return w, h
 }
 
 type capLinuxMk struct {
@@ -100,6 +127,7 @@ func novaCapturaMickey(borda byte) (capturaMickey, error) {
 	if len(c.arqs) == 0 {
 		return nil, errSemInput
 	}
+	registrar("Mickey: capturando %d dispositivos de entrada: %v", len(c.arqs), paths)
 	for _, f := range c.arqs {
 		go c.ler(f)
 	}
@@ -187,7 +215,7 @@ func (c *capLinuxMk) tecla(cod uint16, val int32) {
 	if cod >= 0x110 && cod <= 0x117 {
 		return // outros botões de mouse: ignora
 	}
-	if nome, ok := evdevParaCod[uint32(cod)]; ok {
+	if nome, ok := evdevParaCod()[uint32(cod)]; ok {
 		// val: 1 = apertou, 0 = soltou, 2 = repetição (manda como apertou de novo)
 		c.envia(eventoMk{tipo: "tecla", cod: nome, baixo: val != 0})
 	}
@@ -312,9 +340,9 @@ func dispositivosMk() []string {
 	var ev uint64
 	flush := func() {
 		defer func() { handlers, ev = "", 0 }()
-		pointer := ev&0x4 != 0 // EV_REL
-		kbd := strings.Contains(handlers, "kbd")
-		if !pointer && !kbd {
+		pointer := ev&0x4 != 0                                      // EV_REL: mouse
+		teclado := ev&0x2 != 0 || strings.Contains(handlers, "kbd") // EV_KEY ou handler de teclado
+		if !pointer && !teclado {
 			return
 		}
 		for _, tok := range strings.Fields(handlers) {

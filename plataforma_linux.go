@@ -334,6 +334,11 @@ func (e *entX) Mover(i int, x, y uint16) {
 	}
 }
 
+// MoverVirtual move na tela raiz inteira do X11, que já abrange todos os monitores.
+func (e *entX) MoverVirtual(x, y uint16) {
+	e.falso(6, 0, int(x)*int(e.s.WidthInPixels)/65535, int(y)*int(e.s.HeightInPixels)/65535)
+}
+
 func pressionar(b bool, sim, nao byte) byte {
 	if b {
 		return sim

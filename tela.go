@@ -38,6 +38,7 @@ type Captura interface {
 
 type Entrada interface {
 	Mover(monitor int, x, y uint16) // 0..65535 dentro do monitor
+	MoverVirtual(x, y uint16)       // 0..65535 na área de trabalho inteira (todos os monitores)
 	Botao(b int, baixo bool)        // 0 esq, 1 meio, 2 dir
 	Roda(dx, dy int)                // passos
 	Tecla(t tecla, baixo bool)
