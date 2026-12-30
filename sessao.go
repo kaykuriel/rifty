@@ -623,15 +623,19 @@ func (s *anfitriao) tratarMickey(c comando) {
 	switch c.T {
 	case "mk-iniciar":
 		if !s.controle {
+			s.enlace.comando(comando{T: "mk-erro", C: "Para compartilhar o mouse e o teclado, aceite o acesso com Controlar (não só ver a tela)."})
 			return
 		}
 		s.mkMu.Lock()
 		if s.mk == nil {
 			if m, err := iniciarClienteMk(s.enlace.comando, bordaDe(c.C)); err == nil {
 				s.mk = m
+				s.enlace.comando(comando{T: "mk-pronto"})
 			} else {
 				s.enlace.comando(comando{T: "mk-erro", C: err.Error()})
 			}
+		} else {
+			s.enlace.comando(comando{T: "mk-pronto"})
 		}
 		s.mkMu.Unlock()
 	case "mk-fim":
@@ -1019,17 +1023,29 @@ func (v *visitante) encerrar(motivo string) { v.encerrarPedindo(motivo, false) }
 // mouse/teclado; o outro lado passa a receber e injetar.
 func (v *visitante) ligarMickey(borda byte) {
 	v.mkMu.Lock()
-	defer v.mkMu.Unlock()
+	v.mkBorda = borda
+	v.mkMu.Unlock()
+	// avisa o outro lado; só começo a capturar quando ele responder "pronto"
+	v.enlace.comando(comando{T: "mk-iniciar", C: string(borda)})
+	v.a.hub.json(map[string]string{"t": "mickey", "fase": "aguardando"})
+}
+
+// mickeyPronto é chamado quando o outro lado confirma que está pronto para receber.
+func (v *visitante) mickeyPronto() {
+	v.mkMu.Lock()
 	if v.mk != nil {
+		v.mkMu.Unlock()
 		return
 	}
-	m, err := iniciarServidorMk(v.enlace.comando, borda)
+	m, err := iniciarServidorMk(v.enlace.comando, v.mkBorda)
 	if err != nil {
+		v.mkMu.Unlock()
 		v.a.hub.json(map[string]string{"t": "mickey", "fase": "erro", "erro": err.Error()})
+		v.enlace.comando(comando{T: "mk-fim"})
 		return
 	}
 	v.mk = m
-	v.enlace.comando(comando{T: "mk-iniciar", C: string(borda)})
+	v.mkMu.Unlock()
 	v.a.hub.json(map[string]string{"t": "mickey", "fase": "ligado"})
 }
 
@@ -1345,6 +1361,8 @@ func (v *visitante) rodar(codigo string) {
 			v.a.hub.json(map[string]string{"t": "cursor", "c": limpar(c.C, 20)})
 		case "aviso", "erro":
 			v.a.hub.json(map[string]interface{}{"t": c.T, "texto": limpar(c.C, 300)})
+		case "mk-pronto":
+			v.mickeyPronto()
 		case "mk-sai":
 			v.mkMu.Lock()
 			m := v.mk
@@ -1354,7 +1372,7 @@ func (v *visitante) rodar(codigo string) {
 			}
 		case "mk-erro":
 			v.a.hub.json(map[string]string{"t": "mickey", "fase": "erro", "erro": limpar(c.C, 300)})
-			v.desligarMickey()
+			go v.encerrar("")
 		}
 	})
 	var quadro []byte
