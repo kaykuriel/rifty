@@ -395,24 +395,44 @@ addEventListener('paste',e=>{ /* colar um código em qualquer lugar da tela já 
 /* ---- campos e botões ---- */
 $('sair').onclick=()=>manda({a:'desconectar'});
 // enquanto digita: maiúsculas e traços a cada 4, só caracteres válidos
-// --- Mouse e teclado: conectar e depois arrastar pra posicionar ---
-let mkArr=null, mkFase='';
-function mkChip(cod,nome,online){
-  const c=el('div','mk-chip mk-ativo-chip');c.draggable=true;c.dataset.cod=cod;
-  c.append(el('i','pt'+(online?'':' off')),document.createTextNode(nome||espaca((cod||'').replace(/-/g,''))||'O outro computador'));
-  c.ondragstart=e=>{mkArr=c;c.classList.add('arrastando');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text','x')};
-  c.ondragend=()=>{c.classList.remove('arrastando');mkArr=null};
-  return c;
+// --- Mouse e teclado: conectar e arrastar a caixa pra encostar no seu PC ---
+let mkFase='', mkViz=null;
+const EUW=156,EUH=94,GAP=8;
+function mkPosEu(){
+  const cv=$('mk-canvas'),eu=$('mk-eu');if(!cv.clientWidth)return;
+  eu.style.left=Math.round((cv.clientWidth-EUW)/2)+'px';
+  eu.style.top=Math.round(Math.max(84,(cv.clientHeight+58-EUH)/2))+'px';
 }
-document.querySelectorAll('#p3 .mk-slot').forEach(sl=>{
-  sl.ondragover=e=>{e.preventDefault();sl.classList.add('sobre')};
-  sl.ondragleave=()=>sl.classList.remove('sobre');
-  sl.ondrop=e=>{e.preventDefault();sl.classList.remove('sobre');if(!mkArr)return;
-    sl.append(mkArr);manda({a:'mkborda',borda:sl.dataset.lado});
+function mkColoca(box,lado){
+  const eu=$('mk-eu'),l=eu.offsetLeft,t=eu.offsetTop;
+  if(lado==='d'){box.style.left=(l+EUW+GAP)+'px';box.style.top=t+'px'}
+  else if(lado==='e'){box.style.left=(l-EUW-GAP)+'px';box.style.top=t+'px'}
+  else if(lado==='c'){box.style.top=(t-EUH-GAP)+'px';box.style.left=l+'px'}
+  else if(lado==='b'){box.style.top=(t+EUH+GAP)+'px';box.style.left=l+'px'}
+  else{box.style.left='16px';box.style.top='14px'} // não posicionado (faixa de cima)
+}
+function mkCriaViz(nome,online){
+  const b=el('div','mk-box mk-viz');
+  b.append(el('i','pt'+(online?'':' off')),document.createTextNode(nome||'O outro computador'));
+  b.onpointerdown=e=>{
+    e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('pegando');
+    const cv=$('mk-canvas'),ox=e.clientX-b.offsetLeft,oy=e.clientY-b.offsetTop;
+    b.onpointermove=ev=>{
+      let x=Math.max(0,Math.min(cv.clientWidth-EUW,ev.clientX-ox));
+      let y=Math.max(0,Math.min(cv.clientHeight-EUH,ev.clientY-oy));
+      b.style.left=x+'px';b.style.top=y+'px';
+    };
+    b.onpointerup=()=>{
+      b.classList.remove('pegando');b.onpointermove=null;b.onpointerup=null;
+      const bx=b.offsetLeft+EUW/2,by=b.offsetTop+EUH/2,eu=$('mk-eu');
+      let lado='';
+      if(by>76){const dx=bx-(eu.offsetLeft+EUW/2),dy=by-(eu.offsetTop+EUH/2);
+        lado=Math.abs(dx)>=Math.abs(dy)?(dx>0?'d':'e'):(dy>0?'b':'c')}
+      mkColoca(b,lado);manda({a:'mkborda',borda:lado});
+    };
   };
-});
-$('mk-pool').ondragover=e=>e.preventDefault();
-$('mk-pool').ondrop=e=>{e.preventDefault();if(mkArr){$('mk-pool').append(mkArr);manda({a:'mkborda',borda:''})}};
+  return b;
+}
 $('mk-codigo').oninput=e=>{const c=e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,12);e.target.value=c.replace(/(.{4})(?=.)/g,'$1-')};
 function mkConectar(cod){
   if(!cod){$('mk-erro').className='nota2 ruim';$('mk-erro').textContent='Digite um código válido.';return}
@@ -435,16 +455,16 @@ function mickeyEstado(m){
 function mostrarMickey(){
   const s=est.saida, on=!!(s&&s.mickey);
   $('mk-connfora').hidden=on;$('mk-conndentro').hidden=!on;
-  let chip=document.querySelector('#p3 .mk-ativo-chip');
+  mkPosEu();
   if(on){
-    if(!chip){chip=mkChip(s.codigo||'',s.nome,true)}
-    const alvo=s.borda?document.querySelector('#p3 .mk-slot[data-lado="'+s.borda+'"]'):$('mk-pool');
-    if(chip.parentElement!==alvo)alvo.append(chip);
+    if(!mkViz){mkViz=mkCriaViz(s.nome,true);$('mk-canvas').append(mkViz)}
+    if(!mkViz.classList.contains('pegando'))mkColoca(mkViz,s.borda||'');
     if(mkFase==='aguardando'){$('mk-nome').textContent='Conectando com '+(s.nome||'o outro PC');$('mk-dica').textContent='Esperando o outro aceitar com Controlar…'}
     else if(s.borda){const lado={d:'à direita',e:'à esquerda',c:'em cima',b:'embaixo'}[s.borda];$('mk-nome').textContent='Compartilhando com '+(s.nome||'o outro PC');$('mk-dica').textContent='O cursor passa '+lado+'. Aperte Pause pra trazer de volta.'}
-    else{$('mk-nome').textContent='Conectado a '+(s.nome||'o outro PC');$('mk-dica').textContent='Arraste o PC pro lado onde ele fica pra começar.'}
-  }else{mkFase='';if(chip)chip.remove();mkRapidos()}
+    else{$('mk-nome').textContent='Conectado a '+(s.nome||'o outro PC');$('mk-dica').textContent='Arraste o PC pro lado onde ele encosta no seu.'}
+  }else{mkFase='';if(mkViz){mkViz.remove();mkViz=null}mkRapidos()}
 }
+window.addEventListener('resize',()=>{if(!$('p3').hidden)mostrarMickey()});
 $('cancelar').onclick=()=>{if(est.saida)manda({a:'desconectar'});else{erro='';mostrar()}};
 $('sempre').onchange=e=>{$('sempre').disabled=true;manda({a:'sempre',v:e.target.checked})};
 $('buscaratt').onclick=()=>manda({a:'atualizar'});
@@ -481,6 +501,6 @@ $('pedido').oncancel=e=>e.preventDefault();
 for(const b of $('pedido').querySelectorAll('button'))b.onclick=()=>manda({a:'responder',v:!!b.dataset.v,controle:!!b.dataset.c});
 const abas=[$('aba1'),$('aba3'),$('aba2')];
 abas.forEach((a,i)=>{
-  a.onclick=()=>abas.forEach(b=>{const s=b===a;b.setAttribute('aria-selected',s);b.tabIndex=s?0:-1;$(b.getAttribute('aria-controls')).hidden=!s});
+  a.onclick=()=>{abas.forEach(b=>{const s=b===a;b.setAttribute('aria-selected',s);b.tabIndex=s?0:-1;$(b.getAttribute('aria-controls')).hidden=!s});if(a===$('aba3'))mostrarMickey()};
   a.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const o=abas[1-i];o.click();o.focus()}};
 });
