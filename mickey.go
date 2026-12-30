@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"sync"
+	"time"
 )
 
 var errTelaMk = errors.New("não consegui descobrir o tamanho da tela")
@@ -122,10 +123,23 @@ func iniciarServidorMk(manda func(comando), borda byte) (*mickey, error) {
 
 func (m *mickey) lacoServidor() {
 	ev := m.cap.Eventos()
+	// junta os micro-movimentos do mouse e envia num ritmo fixo (~120 Hz), senão
+	// um mouse rápido manda centenas de comandos por segundo e trava.
+	t := time.NewTicker(8 * time.Millisecond)
+	defer t.Stop()
+	var adx, ady int
+	esvaziar := func() {
+		if adx != 0 || ady != 0 {
+			m.manda(comando{T: "mk-move", X: adx, Y: ady})
+			adx, ady = 0, 0
+		}
+	}
 	for {
 		select {
 		case <-m.parar:
 			return
+		case <-t.C:
+			esvaziar()
 		case e, ok := <-ev:
 			if !ok {
 				return
@@ -135,7 +149,6 @@ func (m *mickey) lacoServidor() {
 				if e.tipo == "borda" {
 					m.remoto = true
 					m.cap.Remoto(true)
-					// diz ao outro por qual borda o cursor entra (a oposta à de passagem)
 					m.manda(comando{T: "mk-entra", C: string(oposta(e.borda)), X: e.fx, Y: e.fy})
 				}
 				m.mu.Unlock()
@@ -144,16 +157,18 @@ func (m *mickey) lacoServidor() {
 			m.mu.Unlock()
 			switch e.tipo {
 			case "mover":
-				if e.dx != 0 || e.dy != 0 {
-					m.manda(comando{T: "mk-move", X: e.dx, Y: e.dy})
-				}
+				adx += e.dx
+				ady += e.dy
 			case "botao":
+				esvaziar() // garante que o clique chega depois do movimento
 				m.manda(comando{T: "mk-btn", B: e.b, V: e.baixo})
 			case "roda":
 				m.manda(comando{T: "mk-roda", X: e.dx, Y: e.dy})
 			case "tecla":
+				esvaziar()
 				m.manda(comando{T: "mk-key", C: e.cod, V: e.baixo})
 			case "voltar": // tecla de emergência no servidor
+				esvaziar()
 				m.mu.Lock()
 				if m.remoto {
 					m.remoto = false

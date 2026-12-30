@@ -15,7 +15,7 @@
 <div id="faixa" role="status" hidden><i class="ponto"></i><span></span><button id="expulsar" class="forte baixo">Encerrar acesso</button></div>
 
 <div id="inicio">
-<header><svg class="marca" viewBox="7 4 34 40" aria-hidden="true"><path d="M9 6h8v36H9zM20 6h8.500a11.500 11.500 0 0 1 0 23H20v-8h8.500a3.500 3.500 0 0 0 0-7H20z"/><path class="b" d="M20 32h9.800l8.700 10h-9.800z"/></svg><b>Rifty</b><i class="barra"></i><span id="pc"></span><div id="sinal" role="status"><i class="ponto"></i><span>Ligando…</span></div><button id="tema" class="leve" title="Tema claro ou escuro" aria-label="Alternar tema"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.2a6.8 6.8 0 1 0 0 13.6A5.2 5.2 0 0 1 8 1.2z" fill="currentColor"/></svg></button></header>
+<header><svg class="marca" viewBox="7 4 34 40" aria-hidden="true"><path d="M9 6h8v36H9zM20 6h8.500a11.500 11.500 0 0 1 0 23H20v-8h8.500a3.500 3.500 0 0 0 0-7H20z"/><path class="b" d="M20 32h9.800l8.700 10h-9.800z"/></svg><b>Rifty</b><i class="barra"></i><span id="pc"></span><div id="sinal" role="status"><i class="ponto"></i><span>Ligando…</span></div><button id="tema" class="leve" title="Tema claro ou escuro" aria-label="Alternar tema"><svg class="t-sol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.6v2.3M12 19.1v2.3M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.6 12h2.3M19.1 12h2.3M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6"/></g></svg><svg class="t-lua" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14.4A8.3 8.3 0 1 1 9.6 3.5a6.6 6.6 0 0 0 10.9 10.9z" fill="currentColor"/></svg></button></header>
 <nav role="tablist"><button role="tab" id="aba1" aria-controls="p1" aria-selected="true">Computadores</button><button role="tab" id="aba3" aria-controls="p3" aria-selected="false">Mouse e teclado</button><button role="tab" id="aba2" aria-controls="p2" aria-selected="false">Este computador</button></nav>
 
 <main id="p1" role="tabpanel" aria-labelledby="aba1">
@@ -46,8 +46,12 @@
   </section>
   <section class="caixa mk-stage">
     <div class="mk-canvas" id="mk-canvas">
-      <div class="mk-parking" id="mk-parking"><span>Não posicionados</span> <small>arraste o PC pra onde ele fica — ele encosta no seu</small></div>
       <div class="mk-box mk-eu" id="mk-eu"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M3 2l9 3.5-3.6 1.4L10 11.5 8.3 12 6.7 8.3 4 10z"/></svg><span>Este computador</span></div>
+    </div>
+    <div class="mk-salvar" id="mk-salvar" hidden>
+      <span class="nota2">Você mudou o lado do computador.</span>
+      <button class="leve" id="mk-desfazer">Desfazer</button>
+      <button class="forte" id="mk-salvarbtn">Salvar</button>
     </div>
   </section>
 </main>

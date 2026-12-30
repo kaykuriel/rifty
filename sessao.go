@@ -30,7 +30,8 @@ type recado struct {
 	Sal  []byte  `json:"sal,omitempty"`
 	Mac  []byte  `json:"mac,omitempty"`
 	Info *infoPC `json:"info,omitempty"`
-	Chat bool    `json:"chat,omitempty"` // sabe conversar (0.9 ou mais novo)
+	Chat   bool `json:"chat,omitempty"` // sabe conversar (0.9 ou mais novo)
+	Mickey bool `json:"mk,omitempty"`   // conexão do modo mouse e teclado (sem vídeo)
 	// depois de recusas seguidas: em quantos segundos dá para pedir de novo
 	Espera int `json:"espera,omitempty"`
 }
@@ -228,9 +229,10 @@ type anfitriao struct {
 	fim     chan struct{}
 	umaVez  sync.Once
 	ritmo   *ritmo
-	mk      *mickey // modo Mickey (este lado injeta)
-	mkMu    sync.Mutex
-	telaMu  sync.Mutex
+	mk       *mickey // modo Mickey (este lado injeta)
+	mkMu     sync.Mutex
+	soMickey bool // o pedido veio do modo mouse e teclado (só aceitar/recusar)
+	telaMu   sync.Mutex
 	monitor int
 	refazer bool
 	png     bool // quem vê entende PNG
@@ -243,8 +245,8 @@ type anfitriao struct {
 	ultimaEntrada time.Time
 }
 
-func novoAnfitriao(a *app, k *chaves, sid, rv, rh []byte, nome, so string) *anfitriao {
-	return &anfitriao{a: a, k: k, sid: sid, rv: rv, rh: rh, nome: nome, so: so,
+func novoAnfitriao(a *app, k *chaves, sid, rv, rh []byte, nome, so string, mickey bool) *anfitriao {
+	return &anfitriao{a: a, k: k, sid: sid, rv: rv, rh: rh, nome: nome, so: so, soMickey: mickey,
 		estado: "pedido", avisa: true, nasceu: time.Now(), visto: time.Now(), fim: make(chan struct{}), ritmo: novoRitmo(), pronto: make(chan struct{})}
 }
 
@@ -320,7 +322,7 @@ func (a *app) recebido(k *chaves, b []byte) {
 		if len(r.Rnd) != 32 {
 			return
 		}
-		n := novoAnfitriao(a, k, r.Sid, r.Rnd, aleatorio(32), limpar(r.Nome, 40), limpar(r.SO, 20))
+		n := novoAnfitriao(a, k, r.Sid, r.Rnd, aleatorio(32), limpar(r.Nome, 40), limpar(r.SO, 20), r.Mickey)
 		n.chat = r.Chat
 		a.mu.Lock()
 		if falta := time.Until(a.pausa); falta > 0 { // acabaram de recusar: não fica insistindo na tela
@@ -630,6 +632,7 @@ func (s *anfitriao) tratarMickey(c comando) {
 		if s.mk == nil {
 			if m, err := iniciarClienteMk(s.enlace.comando); err == nil {
 				s.mk = m
+				s.a.conversas["entrada"].desligar(s) // no modo Mickey não há chat
 				s.enlace.comando(comando{T: "mk-pronto"})
 			} else {
 				s.enlace.comando(comando{T: "mk-erro", C: err.Error()})
@@ -1196,7 +1199,7 @@ func (v *visitante) rodar(codigo string) {
 	})
 	defer cancelar()
 	rv := aleatorio(32)
-	pend := recado{T: "ola", Sid: v.sid, Rnd: rv, Nome: v.a.nome, SO: nomeSO(), Chat: true}
+	pend := recado{T: "ola", Sid: v.sid, Rnd: rv, Nome: v.a.nome, SO: nomeSO(), Chat: true, Mickey: v.mkModo}
 	comSenha := v.senha != "" || v.guardada != nil
 	if comSenha {
 		pend.Modo = "senha"
@@ -1349,7 +1352,7 @@ func (v *visitante) rodar(codigo string) {
 			v.fase, v.volta = "ativo", time.Time{}
 			nome, so, senha := v.nome, v.so, v.usada != nil
 			v.a.mu.Unlock()
-			if nova && c.Chat {
+			if nova && c.Chat && !v.mkModo { // no modo Mickey não há chat, só mouse/teclado
 				v.a.conversas["saida"].ligar(v, nome, so, modoDe(senha), v.codigo, v.enlace.comando)
 			}
 			if nova && v.mkModo { // conexão só para o Mickey: liga o compartilhamento

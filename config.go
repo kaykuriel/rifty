@@ -210,7 +210,7 @@ func (a *app) entrarComSenha(k *chaves, r recado, resp string) {
 		go s.encerrar("a conexão caiu e " + s.nome + " voltou")
 		s = nil
 	}
-	n := novoAnfitriao(a, k, r.Sid, d.rv, d.rh, d.nome, d.so)
+	n := novoAnfitriao(a, k, r.Sid, d.rv, d.rh, d.nome, d.so, r.Mickey)
 	n.estado, n.controle, n.pk = "conectando", true, pk
 	n.chat, n.avisa = d.chat, a.cfg.AvisarSenha
 	n.mac = prova(pk, "anfitriao", r.Sid, d.rv, d.rh)

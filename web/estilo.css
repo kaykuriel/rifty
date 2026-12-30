@@ -16,7 +16,7 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:8px;hei
 button:hover{background:var(--alto);border-color:var(--borda)}
 button:disabled{opacity:.5;cursor:default}
 button.forte{background:var(--gelo);border-color:var(--gelo);color:var(--fundo)}
-button.forte:hover{background:var(--azul);border-color:var(--azul)}
+button.forte:hover{opacity:.88}
 button.leve{border-color:transparent;background:none;color:var(--nevoa)}
 button.leve:hover{background:var(--alto);color:var(--gelo)}
 button.baixo{height:32px;padding:0 12px;font-size:13px}
@@ -53,7 +53,7 @@ h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.03em}
 .campo.olho input{padding-right:48px}
 .campo textarea{height:84px;padding:12px 14px;resize:vertical;display:block}
 .campo button{position:absolute;right:4px;bottom:4px;width:36px;height:36px;padding:0;border:0;background:none;color:var(--nevoa)}
-.campo button:hover,.campo button[aria-pressed=true]{color:var(--azul)}
+.campo button:hover,.campo button[aria-pressed=true]{color:var(--gelo)}
 .campo label{display:block;margin-bottom:8px;font-size:13px;color:var(--nevoa)}
 
 .caixa{border:1px solid var(--linha);border-radius:12px;background:var(--painel);overflow:hidden}
@@ -110,7 +110,7 @@ mark{background:none;color:var(--azul)}
 .mais .larga{grid-column:1/-1}
 .mais .larga dd{white-space:pre-wrap;overflow-wrap:anywhere;max-width:80ch}
 .mais .copia{height:auto;padding:0;border:0;background:none;font-weight:400}
-.mais .copia:hover{background:none;color:var(--azul)}
+.mais .copia:hover{background:none;color:var(--gelo)}
 .meu{display:flex;align-items:center;gap:16px;margin-top:24px;color:var(--nevoa)}
 .meu b{margin-left:auto;font:500 20px/1 "Geist Mono",ui-monospace,monospace;color:var(--azul)}
 #menu{position:fixed;z-index:6;min-width:220px;max-width:300px;max-height:min(70vh,440px);overflow:auto;padding:6px;border:1px solid var(--borda);border-radius:10px;background:var(--painel);box-shadow:0 16px 40px #000c}
@@ -313,3 +313,8 @@ dialog .pe button:first-child{margin-right:auto}
 .mk-viz .pt{width:7px;height:7px;border-radius:50%;background:var(--verde);flex:none}
 .mk-viz .pt.off{background:none;border:1.5px solid var(--fraco)}
 .mk-viz.pegando{cursor:grabbing;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+#tema .t-sol,#tema .t-lua{display:none}
+:root[data-tema=escuro] #tema .t-lua{display:inline-block}
+:root[data-tema=claro] #tema .t-sol{display:inline-block}
+.mk-salvar{display:flex;align-items:center;gap:12px;margin-top:14px}
+.mk-salvar .nota2{margin:0 auto 0 0}

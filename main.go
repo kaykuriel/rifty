@@ -334,7 +334,7 @@ func (a *app) servirWS(w http.ResponseWriter, r *http.Request) {
 		case "mkconectar":
 			cod := m.Codigo
 			go func() {
-				if err := a.conectar(pedidoConexao{codigo: cod, mickey: true}); err != nil {
+				if err := a.conectar(pedidoConexao{codigo: cod, mickey: true, borda: bordaDir}); err != nil {
 					a.hub.json(map[string]string{"t": "mickey", "fase": "erro", "erro": err.Error()})
 				}
 			}()

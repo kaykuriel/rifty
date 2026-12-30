@@ -61,7 +61,7 @@ function mostrar(){
       if(!s.volta){const o=est.painel||{};$('quali').value=o.quali||'auto';$('exibicao').value=o.exibicao||'ajustar';sel.value='0'} /* depois de uma queda, volta como estava */
       zoom=1;meioX=meioY=.5;requestAnimationFrame(encaixar);
       cmd({t:'monitor',n:+sel.value||0});qualidade();cmd({t:'refazer'});tela.focus()}
-  }else if(!voltando){if(vendo){if(document.fullscreenElement)document.exitFullscreen();$('largar').hidden=$('recado').hidden=true;if($('dpc').open)$('dpc').close();if(chat.aberto)chat.fechar();rx=ry=0;dedos.clear();limparTela()}vendo=congelada=false}
+  }else if(!voltando){if(typeof chat!=='undefined'&&chat.aberto)chat.fechar();if($('bolha'))$('bolha').hidden=true;if(vendo){if(document.fullscreenElement)document.exitFullscreen();$('largar').hidden=$('recado').hidden=true;if($('dpc').open)$('dpc').close();rx=ry=0;dedos.clear();limparTela()}vendo=congelada=false}
   /* a janelinha do próprio Rifty já mostra o pedido e o aviso; o painel só repete se ela não puder aparecer */
   const f=$('faixa');f.hidden=!(usando&&e.avisa&&est.semTela);
   $('agora').hidden=!usando;
@@ -396,21 +396,25 @@ addEventListener('paste',e=>{ /* colar um código em qualquer lugar da tela já 
 $('sair').onclick=()=>manda({a:'desconectar'});
 // enquanto digita: maiúsculas e traços a cada 4, só caracteres válidos
 // --- Mouse e teclado: conectar e arrastar a caixa pra encostar no seu PC ---
-let mkFase='', mkViz=null;
+let mkFase='', mkViz=null, mkStaged='';
 const EUW=156,EUH=94,GAP=8;
 function mkPosEu(){
   const cv=$('mk-canvas'),eu=$('mk-eu');if(!cv.clientWidth)return;
   eu.style.left=Math.round((cv.clientWidth-EUW)/2)+'px';
-  eu.style.top=Math.round(Math.max(84,(cv.clientHeight+58-EUH)/2))+'px';
+  eu.style.top=Math.round((cv.clientHeight-EUH)/2)+'px';
 }
 function mkColoca(box,lado){
   const eu=$('mk-eu'),l=eu.offsetLeft,t=eu.offsetTop;
-  if(lado==='d'){box.style.left=(l+EUW+GAP)+'px';box.style.top=t+'px'}
-  else if(lado==='e'){box.style.left=(l-EUW-GAP)+'px';box.style.top=t+'px'}
+  if(lado==='e'){box.style.left=(l-EUW-GAP)+'px';box.style.top=t+'px'}
   else if(lado==='c'){box.style.top=(t-EUH-GAP)+'px';box.style.left=l+'px'}
   else if(lado==='b'){box.style.top=(t+EUH+GAP)+'px';box.style.left=l+'px'}
-  else{box.style.left='16px';box.style.top='14px'} // não posicionado (faixa de cima)
+  else{box.style.left=(l+EUW+GAP)+'px';box.style.top=t+'px'} // 'd' (padrão): à direita
 }
+function mkLadoPerto(box){
+  const eu=$('mk-eu'),dx=(box.offsetLeft)-(eu.offsetLeft),dy=(box.offsetTop)-(eu.offsetTop);
+  return Math.abs(dx)>=Math.abs(dy)?(dx>0?'d':'e'):(dy>0?'b':'c');
+}
+function mkMostraSalvar(){$('mk-salvar').hidden=!(mkStaged&&est.saida&&mkStaged!==est.saida.borda)}
 function mkCriaViz(nome,online){
   const b=el('div','mk-box mk-viz');
   b.append(el('i','pt'+(online?'':' off')),document.createTextNode(nome||'O outro computador'));
@@ -424,15 +428,13 @@ function mkCriaViz(nome,online){
     };
     b.onpointerup=()=>{
       b.classList.remove('pegando');b.onpointermove=null;b.onpointerup=null;
-      const bx=b.offsetLeft+EUW/2,by=b.offsetTop+EUH/2,eu=$('mk-eu');
-      let lado='';
-      if(by>76){const dx=bx-(eu.offsetLeft+EUW/2),dy=by-(eu.offsetTop+EUH/2);
-        lado=Math.abs(dx)>=Math.abs(dy)?(dx>0?'d':'e'):(dy>0?'b':'c')}
-      mkColoca(b,lado);manda({a:'mkborda',borda:lado});
+      const lado=mkLadoPerto(b);mkColoca(b,lado);mkStaged=lado;mkMostraSalvar(); // só pré-visualiza; Salvar confirma
     };
   };
   return b;
 }
+$('mk-salvarbtn').onclick=()=>{if(mkStaged){manda({a:'mkborda',borda:mkStaged});mkStaged='';$('mk-salvar').hidden=true}};
+$('mk-desfazer').onclick=()=>{mkStaged='';if(mkViz&&est.saida)mkColoca(mkViz,est.saida.borda||'d');$('mk-salvar').hidden=true};
 $('mk-codigo').oninput=e=>{const c=e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,12);e.target.value=c.replace(/(.{4})(?=.)/g,'$1-')};
 function mkConectar(cod){
   if(!cod){$('mk-erro').className='nota2 ruim';$('mk-erro').textContent='Digite um código válido.';return}
@@ -458,11 +460,12 @@ function mostrarMickey(){
   mkPosEu();
   if(on){
     if(!mkViz){mkViz=mkCriaViz(s.nome,true);$('mk-canvas').append(mkViz)}
-    if(!mkViz.classList.contains('pegando'))mkColoca(mkViz,s.borda||'');
+    if(!mkViz.classList.contains('pegando')&&!mkStaged)mkColoca(mkViz,s.borda||'d');
+    mkMostraSalvar();
+    const lado={d:'à direita',e:'à esquerda',c:'em cima',b:'embaixo'}[s.borda]||'ao lado';
     if(mkFase==='aguardando'){$('mk-nome').textContent='Conectando com '+(s.nome||'o outro PC');$('mk-dica').textContent='Esperando o outro aceitar com Controlar…'}
-    else if(s.borda){const lado={d:'à direita',e:'à esquerda',c:'em cima',b:'embaixo'}[s.borda];$('mk-nome').textContent='Compartilhando com '+(s.nome||'o outro PC');$('mk-dica').textContent='O cursor passa '+lado+'. Aperte Pause pra trazer de volta.'}
-    else{$('mk-nome').textContent='Conectado a '+(s.nome||'o outro PC');$('mk-dica').textContent='Arraste o PC pro lado onde ele encosta no seu.'}
-  }else{mkFase='';if(mkViz){mkViz.remove();mkViz=null}mkRapidos()}
+    else{$('mk-nome').textContent='Compartilhando com '+(s.nome||'o outro PC');$('mk-dica').textContent='O cursor passa '+lado+'. Arraste pra mudar. Pause traz de volta.'}
+  }else{mkFase='';mkStaged='';$('mk-salvar').hidden=true;if(mkViz){mkViz.remove();mkViz=null}mkRapidos()}
 }
 window.addEventListener('resize',()=>{if(!$('p3').hidden)mostrarMickey()});
 $('cancelar').onclick=()=>{if(est.saida)manda({a:'desconectar'});else{erro='';mostrar()}};

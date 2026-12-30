@@ -28,6 +28,7 @@ func (b botaoIlha) dentro(x, y float64) bool {
 // vista diz o que a ilha precisa mostrar agora.
 type vista struct {
 	pedido   bool
+	mickey   bool // pedido do modo mouse e teclado: só aceitar/recusar
 	aviso    bool // alguém entrou no acesso normal
 	nome, so string
 	controle bool
@@ -115,7 +116,11 @@ func (c *cartao) botaoRedondo(x, y, w, h, r float64, texto, acao, tipo, sobre st
 
 func montarPedido(v vista, esc, m float64, sobre string) *cartao {
 	const w, pad = 460.0, 24.0
-	titulo := quebrar(legivel(v.nome)+" quer acessar este computador", 600, 19, w-2*pad, 2)
+	oque := " quer acessar este computador"
+	if v.mickey {
+		oque = " quer usar o mouse e o teclado neste computador"
+	}
+	titulo := quebrar(legivel(v.nome)+oque, 600, 19, w-2*pad, 2)
 	ajuda := quebrar("Só aceite se você conhece essa pessoa e combinou o acesso. Dá para encerrar quando quiser.", 400, 14, w-2*pad, 3)
 	h := pad + 24 + 18 + float64(len(titulo))*26 + 6 + float64(len(ajuda))*21 + 22 + 40 + pad
 	c := base(w, h, 16, esc, m)
@@ -138,10 +143,15 @@ func montarPedido(v vista, esc, m float64, sobre string) *cartao {
 		y += 21
 	}
 	y += 22
-	lv, lc := largura("Só ver a tela", 500, 14, 0)+32, largura("Ver e controlar", 500, 14, 0)+32
 	c.botao(x, y, largura("Recusar", 500, 14, 0)+32, 40, "Recusar", "recusar", "comum", sobre)
-	c.botao(m+w-pad-lc-8-lv, y, lv, 40, "Só ver a tela", "ver", "comum", sobre)
-	c.botao(m+w-pad-lc, y, lc, 40, "Ver e controlar", "controlar", "forte", sobre)
+	if v.mickey { // mouse e teclado só controla: só faz sentido aceitar ou recusar
+		la := largura("Aceitar", 500, 14, 0) + 32
+		c.botao(m+w-pad-la, y, la, 40, "Aceitar", "controlar", "forte", sobre)
+	} else {
+		lv, lc := largura("Só ver a tela", 500, 14, 0)+32, largura("Ver e controlar", 500, 14, 0)+32
+		c.botao(m+w-pad-lc-8-lv, y, lv, 40, "Só ver a tela", "ver", "comum", sobre)
+		c.botao(m+w-pad-lc, y, lc, 40, "Ver e controlar", "controlar", "forte", sobre)
+	}
 	// o tempo para responder vai se esgotando na base
 	if r := max(0, min(1, v.resta)); r > 0 {
 		c.f.caixa(m+16, m+h-3, (w-32)*r, 2, 1, corAzul)
@@ -354,6 +364,7 @@ func (a *app) vistaIlha() vista {
 		v = vista{nome: s.nome, so: s.so, controle: s.controle, chat: s.chat && a.conversas["entrada"].chamada()}
 		if s.estado == "pedido" {
 			v.pedido = true
+			v.mickey = s.soMickey
 			v.resta = 1 - agora.Sub(s.nasceu).Seconds()/prazoPedido.Seconds()
 			a.mu.Unlock()
 			return v
