@@ -628,7 +628,7 @@ func (s *anfitriao) tratarMickey(c comando) {
 		}
 		s.mkMu.Lock()
 		if s.mk == nil {
-			if m, err := iniciarClienteMk(s.enlace.comando, bordaDe(c.C)); err == nil {
+			if m, err := iniciarClienteMk(s.enlace.comando); err == nil {
 				s.mk = m
 				s.enlace.comando(comando{T: "mk-pronto"})
 			} else {
@@ -1026,8 +1026,21 @@ func (v *visitante) ligarMickey(borda byte) {
 	v.mkBorda = borda
 	v.mkMu.Unlock()
 	// avisa o outro lado; só começo a capturar quando ele responder "pronto"
-	v.enlace.comando(comando{T: "mk-iniciar", C: string(borda)})
+	v.enlace.comando(comando{T: "mk-iniciar"})
 	v.a.hub.json(map[string]string{"t": "mickey", "fase": "aguardando"})
+}
+
+// mudarBorda troca ao vivo a borda por onde o cursor passa para o outro PC
+// (0 = nenhuma: conectado mas sem compartilhar).
+func (v *visitante) mudarBorda(b byte) {
+	v.mkMu.Lock()
+	v.mkBorda = b
+	m := v.mk
+	v.mkMu.Unlock()
+	if m != nil {
+		m.setBorda(b)
+	}
+	v.a.estadoTudo()
 }
 
 // mickeyPronto é chamado quando o outro lado confirma que está pronto para receber.

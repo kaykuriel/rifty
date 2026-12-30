@@ -15,7 +15,7 @@
 <div id="faixa" role="status" hidden><i class="ponto"></i><span></span><button id="expulsar" class="forte baixo">Encerrar acesso</button></div>
 
 <div id="inicio">
-<header><svg class="marca" viewBox="7 4 34 40" aria-hidden="true"><path d="M9 6h8v36H9zM20 6h8.500a11.500 11.500 0 0 1 0 23H20v-8h8.500a3.500 3.500 0 0 0 0-7H20z"/><path class="b" d="M20 32h9.800l8.700 10h-9.800z"/></svg><b>Rifty</b><i class="barra"></i><span id="pc"></span><div id="sinal" role="status"><i class="ponto"></i><span>Ligando…</span></div></header>
+<header><svg class="marca" viewBox="7 4 34 40" aria-hidden="true"><path d="M9 6h8v36H9zM20 6h8.500a11.500 11.500 0 0 1 0 23H20v-8h8.500a3.500 3.500 0 0 0 0-7H20z"/><path class="b" d="M20 32h9.800l8.700 10h-9.800z"/></svg><b>Rifty</b><i class="barra"></i><span id="pc"></span><div id="sinal" role="status"><i class="ponto"></i><span>Ligando…</span></div><button id="tema" class="leve" title="Tema claro ou escuro" aria-label="Alternar tema"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.2a6.8 6.8 0 1 0 0 13.6A5.2 5.2 0 0 1 8 1.2z" fill="currentColor"/></svg></button></header>
 <nav role="tablist"><button role="tab" id="aba1" aria-controls="p1" aria-selected="true">Computadores</button><button role="tab" id="aba3" aria-controls="p3" aria-selected="false">Mouse e teclado</button><button role="tab" id="aba2" aria-controls="p2" aria-selected="false">Este computador</button></nav>
 
 <main id="p1" role="tabpanel" aria-labelledby="aba1">
@@ -31,31 +31,29 @@
 
 <main id="p3" role="tabpanel" aria-labelledby="aba3" hidden>
   <div class="titulo"><h1>Mouse e teclado</h1></div>
-  <div id="mk-livre" class="mk-wrap">
-    <p class="mk-sub">Um só mouse e teclado em vários computadores, cada um na sua tela. <b>Arraste cada PC pra onde ele fica</b>, do lado do seu. O cursor atravessa a borda e passa pro outro. Sem vídeo.</p>
-    <section class="caixa mk-tray">
-      <div class="mk-tray-h">Não posicionados <small>arraste pro lado do seu PC</small></div>
-      <div id="mk-pool" class="mk-pool"></div>
-      <div class="mk-add"><input id="mk-codigo" maxlength="20" placeholder="Código de outro PC" autocomplete="off"><button class="leve" id="mk-addbtn">Adicionar</button></div>
-    </section>
-    <section class="caixa mk-stage">
-      <div class="mk-grid">
-        <div class="mk-slot" data-lado="c"><span class="mk-hint">em cima</span></div>
-        <div class="mk-slot" data-lado="e"><span class="mk-hint">à esquerda</span></div>
-        <div class="mk-me"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 2l9 3.5-3.6 1.4L10 11.5 8.3 12 6.7 8.3 4 10z"/></svg><span>Este computador</span></div>
-        <div class="mk-slot" data-lado="d"><span class="mk-hint">à direita</span></div>
-        <div class="mk-slot" data-lado="b"><span class="mk-hint">embaixo</span></div>
-      </div>
-    </section>
-    <div class="mk-acoes">
-      <p class="nota2" id="mk-erro" role="status"></p>
-      <button class="forte" id="mk-ligar" disabled>Ligar</button>
+  <p class="mk-sub">Um só mouse e teclado em vários computadores, cada um na sua tela. <b>Conecte o outro PC e arraste ele pra onde fica</b>, do lado do seu. O cursor atravessa a borda. Sem vídeo.</p>
+  <section class="caixa mk-conn">
+    <div id="mk-connfora">
+      <div class="mk-add"><input id="mk-codigo" maxlength="20" placeholder="Código de outro PC" autocomplete="off"><button class="forte" id="mk-conectar">Conectar</button></div>
+      <div id="mk-rapidos" class="mk-rapidos"></div>
     </div>
-  </div>
-  <section class="caixa agora mk-on" id="mk-ativo" hidden>
-    <i class="ponto"></i>
-    <div><b id="mk-nome"></b><small id="mk-dica"></small></div>
-    <button class="baixo forte" id="mk-desligar">Desligar</button>
+    <div id="mk-conndentro" class="mk-conndentro" hidden>
+      <i class="ponto"></i>
+      <div class="mk-connome"><b id="mk-nome"></b><small id="mk-dica"></small></div>
+      <button class="baixo" id="mk-desligar">Desconectar</button>
+    </div>
+    <p class="nota2" id="mk-erro" role="status"></p>
+  </section>
+  <section class="caixa mk-stage">
+    <div class="mk-tray-h">Não posicionados <small>arraste pro lado onde o PC fica</small></div>
+    <div id="mk-pool" class="mk-pool mk-poolgrande"></div>
+    <div class="mk-grid">
+      <div class="mk-slot" data-lado="c"><span class="mk-hint">em cima</span></div>
+      <div class="mk-slot" data-lado="e"><span class="mk-hint">à esquerda</span></div>
+      <div class="mk-me"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 2l9 3.5-3.6 1.4L10 11.5 8.3 12 6.7 8.3 4 10z"/></svg><span>Este computador</span></div>
+      <div class="mk-slot" data-lado="d"><span class="mk-hint">à direita</span></div>
+      <div class="mk-slot" data-lado="b"><span class="mk-hint">embaixo</span></div>
+    </div>
   </section>
 </main>
 

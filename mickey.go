@@ -27,12 +27,15 @@ const (
 	bordaBaixo = 'b'
 )
 
-// bordaDe lê a borda a partir do texto do painel ("d","e","c","b").
+// bordaDe lê a borda a partir do texto do painel ("d","e","c","b"); vazio ou
+// desconhecido vira 0 (nenhuma — não atravessa).
 func bordaDe(s string) byte {
 	if s == "" {
-		return bordaDir
+		return 0
 	}
 	switch s[0] {
+	case bordaDir:
+		return bordaDir
 	case bordaEsq:
 		return bordaEsq
 	case bordaCima:
@@ -40,8 +43,16 @@ func bordaDe(s string) byte {
 	case bordaBaixo:
 		return bordaBaixo
 	default:
-		return bordaDir
+		return 0
 	}
+}
+
+// bordaTxt devolve a letra da borda para o painel ("" quando nenhuma).
+func bordaTxt(b byte) string {
+	if b == 0 {
+		return ""
+	}
+	return string(b)
 }
 
 // oposta devolve a borda por onde o cursor entra no outro computador.
@@ -73,6 +84,7 @@ type eventoMk struct {
 type capturaMickey interface {
 	Eventos() <-chan eventoMk // movimentos/teclas e o aviso de borda
 	Remoto(ativo bool)        // true: prende e suprime o input local; false: devolve ao sistema
+	SetBorda(b byte)          // muda a borda de passagem ao vivo (0 = nenhuma, não atravessa)
 	Parar()
 }
 
@@ -120,10 +132,11 @@ func (m *mickey) lacoServidor() {
 			}
 			m.mu.Lock()
 			if !m.remoto {
-				if e.tipo == "borda" && e.borda == m.borda {
+				if e.tipo == "borda" {
 					m.remoto = true
 					m.cap.Remoto(true)
-					m.manda(comando{T: "mk-entra", X: e.fx, Y: e.fy})
+					// diz ao outro por qual borda o cursor entra (a oposta à de passagem)
+					m.manda(comando{T: "mk-entra", C: string(oposta(e.borda)), X: e.fx, Y: e.fy})
 				}
 				m.mu.Unlock()
 				continue
@@ -155,7 +168,7 @@ func (m *mickey) lacoServidor() {
 
 // ---- Cliente (recebe e injeta) ----
 
-func iniciarClienteMk(manda func(comando), borda byte) (*mickey, error) {
+func iniciarClienteMk(manda func(comando)) (*mickey, error) {
 	e, err := novaEntrada()
 	if err != nil {
 		return nil, err
@@ -165,9 +178,20 @@ func iniciarClienteMk(manda func(comando), borda byte) (*mickey, error) {
 		e.Fechar()
 		return nil, errTelaMk
 	}
-	m := &mickey{manda: manda, borda: borda, ent: e, w: w, h: h, entrada: oposta(borda), parar: make(chan struct{})}
+	// a borda de entrada é definida a cada passagem, pela mensagem mk-entra
+	m := &mickey{manda: manda, ent: e, w: w, h: h, parar: make(chan struct{})}
 	m.vx, m.vy = w/2, h/2
 	return m, nil
+}
+
+// setBorda muda ao vivo a borda de passagem no lado que captura (0 = nenhuma).
+func (m *mickey) setBorda(b byte) {
+	m.mu.Lock()
+	m.borda = b
+	m.mu.Unlock()
+	if m.cap != nil {
+		m.cap.SetBorda(b)
+	}
 }
 
 // entrarCursor coloca o cursor virtual na borda de entrada, na posição da fração.
@@ -228,9 +252,10 @@ func (m *mickey) Receber(c comando) {
 			m.cap.Remoto(false)
 		}
 		m.mu.Unlock()
-	case "mk-entra": // cliente: assume o controle, entrando pela borda
+	case "mk-entra": // cliente: assume o controle, entrando pela borda informada
 		m.mu.Lock()
 		m.aqui = true
+		m.entrada = bordaDe(c.C)
 		m.entrarCursor(c.X, c.Y)
 		m.mu.Unlock()
 	case "mk-volta": // cliente: o servidor retomou o controle (tecla de emergência)

@@ -2,6 +2,8 @@ const $=i=>document.getElementById(i), tela=$('tela'), g=tela.getContext('2d',{a
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const svg=d=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');s.setAttribute('viewBox','0 0 16 16');p.setAttribute('d',d);s.append(p);return s};
 let ws, est={}, pcs=[], grupos=[], vendo=false, controla=false, erro='', alvo='';
+document.documentElement.dataset.tema=localStorage.getItem('tema')||'escuro';
+$('tema').onclick=()=>{const t=document.documentElement.dataset.tema==='claro'?'escuro':'claro';document.documentElement.dataset.tema=t;localStorage.setItem('tema',t)};
 const manda=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
 const cmd=m=>manda({a:'cmd',m});
 
@@ -393,63 +395,55 @@ addEventListener('paste',e=>{ /* colar um código em qualquer lugar da tela já 
 /* ---- campos e botões ---- */
 $('sair').onclick=()=>manda({a:'desconectar'});
 // enquanto digita: maiúsculas e traços a cada 4, só caracteres válidos
-// --- Mouse e teclado: layout arrastável ---
+// --- Mouse e teclado: conectar e depois arrastar pra posicionar ---
 let mkArr=null, mkFase='';
 function mkChip(cod,nome,online){
-  const c=el('div','mk-chip');c.draggable=true;c.dataset.cod=cod;
-  c.append(el('i','pt'+(online?'':' off')),document.createTextNode(nome||espaca(cod.replace(/-/g,''))));
-  c.ondragstart=e=>{mkArr=c;c.classList.add('arrastando');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text',cod)};
-  c.ondragend=()=>{c.classList.remove('arrastando');mkArr=null;mkAtualizarLigar()};
+  const c=el('div','mk-chip mk-ativo-chip');c.draggable=true;c.dataset.cod=cod;
+  c.append(el('i','pt'+(online?'':' off')),document.createTextNode(nome||espaca((cod||'').replace(/-/g,''))||'O outro computador'));
+  c.ondragstart=e=>{mkArr=c;c.classList.add('arrastando');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text','x')};
+  c.ondragend=()=>{c.classList.remove('arrastando');mkArr=null};
   return c;
-}
-function mkPosto(){return document.querySelector('#p3 .mk-slot .mk-chip')}
-function mkAtualizarLigar(){$('mk-ligar').disabled=!mkPosto()||!!est.saida}
-function mkMontarPool(){
-  const pool=$('mk-pool');
-  const vistos=new Set([...document.querySelectorAll('#p3 .mk-chip')].map(c=>c.dataset.cod));
-  (pcs||[]).filter(p=>p.codigo).forEach(p=>{
-    if(vistos.has(p.codigo))return;
-    const on=p.visto&&Date.now()-(+new Date(p.visto))<120000;
-    pool.append(mkChip(p.codigo,p.nome,on));
-  });
 }
 document.querySelectorAll('#p3 .mk-slot').forEach(sl=>{
   sl.ondragover=e=>{e.preventDefault();sl.classList.add('sobre')};
   sl.ondragleave=()=>sl.classList.remove('sobre');
   sl.ondrop=e=>{e.preventDefault();sl.classList.remove('sobre');if(!mkArr)return;
-    // por enquanto um vizinho por vez: devolve os outros pra pool
-    document.querySelectorAll('#p3 .mk-slot .mk-chip').forEach(c=>{if(c!==mkArr)$('mk-pool').append(c)});
-    sl.append(mkArr);mkAtualizarLigar();
+    sl.append(mkArr);manda({a:'mkborda',borda:sl.dataset.lado});
   };
 });
 $('mk-pool').ondragover=e=>e.preventDefault();
-$('mk-pool').ondrop=e=>{e.preventDefault();if(mkArr)$('mk-pool').append(mkArr);mkAtualizarLigar()};
+$('mk-pool').ondrop=e=>{e.preventDefault();if(mkArr){$('mk-pool').append(mkArr);manda({a:'mkborda',borda:''})}};
 $('mk-codigo').oninput=e=>{const c=e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,12);e.target.value=c.replace(/(.{4})(?=.)/g,'$1-')};
-$('mk-addbtn').onclick=()=>{
-  const cod=comoCodigo($('mk-codigo').value);
+function mkConectar(cod){
   if(!cod){$('mk-erro').className='nota2 ruim';$('mk-erro').textContent='Digite um código válido.';return}
-  if(document.querySelector('#p3 .mk-chip[data-cod="'+cod+'"]')){$('mk-codigo').value='';return}
-  $('mk-erro').textContent='';$('mk-pool').append(mkChip(cod,'',false));$('mk-codigo').value='';
-};
-$('mk-codigo').onkeydown=e=>{if(e.key==='Enter')$('mk-addbtn').onclick()};
-$('mk-ligar').onclick=()=>{
-  const c=mkPosto();if(!c)return;
-  $('mk-erro').className='nota2';$('mk-erro').textContent='';
-  manda({a:'mkconectar',codigo:c.dataset.cod,borda:c.parentElement.dataset.lado});
-};
+  $('mk-erro').className='nota2';$('mk-erro').textContent='';manda({a:'mkconectar',codigo:cod});$('mk-codigo').value='';
+}
+$('mk-conectar').onclick=()=>mkConectar(comoCodigo($('mk-codigo').value));
+$('mk-codigo').onkeydown=e=>{if(e.key==='Enter')$('mk-conectar').onclick()};
 $('mk-desligar').onclick=()=>manda({a:'desconectar'});
+function mkRapidos(){
+  const r=$('mk-rapidos'),salvos=(pcs||[]).filter(p=>p.codigo);
+  r.replaceChildren(...salvos.map(p=>{
+    const b=el('button','leve',p.nome||espaca(p.codigo.replace(/-/g,'')));
+    b.onclick=()=>mkConectar(p.codigo);return b;
+  }));
+}
 function mickeyEstado(m){
   if(m.fase==='erro'){$('mk-erro').className='nota2 ruim';$('mk-erro').textContent='Não deu: '+(m.erro||'tente de novo');mkFase='';return}
   mkFase=m.fase;mostrarMickey();
 }
 function mostrarMickey(){
   const s=est.saida, on=!!(s&&s.mickey);
-  $('mk-livre').hidden=on;$('mk-ativo').hidden=!on;
+  $('mk-connfora').hidden=on;$('mk-conndentro').hidden=!on;
+  let chip=document.querySelector('#p3 .mk-ativo-chip');
   if(on){
-    const lado={d:'à direita',e:'à esquerda',c:'em cima',b:'embaixo'}[s.borda]||'ao lado';
-    if(mkFase==='aguardando'){$('mk-nome').textContent='Conectando com '+(s.nome||'o outro computador');$('mk-dica').textContent='Esperando o outro computador aceitar com Controlar…'}
-    else{$('mk-nome').textContent='Compartilhando com '+(s.nome||'o outro computador');$('mk-dica').textContent='Leve o cursor '+lado+' pra passar pro outro. Aperte Pause pra trazer de volta.'}
-  }else{mkFase='';mkMontarPool();mkAtualizarLigar()}
+    if(!chip){chip=mkChip(s.codigo||'',s.nome,true)}
+    const alvo=s.borda?document.querySelector('#p3 .mk-slot[data-lado="'+s.borda+'"]'):$('mk-pool');
+    if(chip.parentElement!==alvo)alvo.append(chip);
+    if(mkFase==='aguardando'){$('mk-nome').textContent='Conectando com '+(s.nome||'o outro PC');$('mk-dica').textContent='Esperando o outro aceitar com Controlar…'}
+    else if(s.borda){const lado={d:'à direita',e:'à esquerda',c:'em cima',b:'embaixo'}[s.borda];$('mk-nome').textContent='Compartilhando com '+(s.nome||'o outro PC');$('mk-dica').textContent='O cursor passa '+lado+'. Aperte Pause pra trazer de volta.'}
+    else{$('mk-nome').textContent='Conectado a '+(s.nome||'o outro PC');$('mk-dica').textContent='Arraste o PC pro lado onde ele fica pra começar.'}
+  }else{mkFase='';if(chip)chip.remove();mkRapidos()}
 }
 $('cancelar').onclick=()=>{if(est.saida)manda({a:'desconectar'});else{erro='';mostrar()}};
 $('sempre').onchange=e=>{$('sempre').disabled=true;manda({a:'sempre',v:e.target.checked})};

@@ -194,6 +194,8 @@ func (c *capWinMk) Remoto(a bool) {
 		x, y = c.w/2, 1
 	case bordaBaixo:
 		x, y = c.w/2, c.h-2
+	default:
+		x, y = c.w/2, c.h/2
 	}
 	pSetCursor.Call(uintptr(x), uintptr(y))
 }
@@ -209,23 +211,29 @@ func (c *capWinMk) Parar() {
 	}
 }
 
-func (c *capWinMk) naBorda(p pontoMk) (int, int, bool) {
-	switch c.borda {
+func (c *capWinMk) SetBorda(b byte) {
+	c.mu.Lock()
+	c.borda = b
+	c.mu.Unlock()
+}
+
+func naBordaDe(p pontoMk, borda byte, w, h int32) (int, int, bool) {
+	switch borda {
 	case bordaDir:
-		if p.X >= c.w-1 {
-			return 0, int(p.Y) * 65535 / int(c.h), true
+		if p.X >= w-1 {
+			return 0, int(p.Y) * 65535 / int(h), true
 		}
 	case bordaEsq:
 		if p.X <= 0 {
-			return 0, int(p.Y) * 65535 / int(c.h), true
+			return 0, int(p.Y) * 65535 / int(h), true
 		}
 	case bordaCima:
 		if p.Y <= 0 {
-			return int(p.X) * 65535 / int(c.w), 0, true
+			return int(p.X) * 65535 / int(w), 0, true
 		}
 	case bordaBaixo:
-		if p.Y >= c.h-1 {
-			return int(p.X) * 65535 / int(c.w), 0, true
+		if p.Y >= h-1 {
+			return int(p.X) * 65535 / int(w), 0, true
 		}
 	}
 	return 0, 0, false
@@ -245,12 +253,13 @@ func mkMouseProc(nCode, wParam, lParam uintptr) uintptr {
 	c.mu.Lock()
 	rem := c.remoto
 	park := c.park
+	borda := c.borda
 	c.mu.Unlock()
 
 	if !rem {
-		if wParam == wmMouseMove {
-			if fx, fy, ok := c.naBorda(ms.Pt); ok {
-				c.envia(eventoMk{tipo: "borda", borda: c.borda, fx: fx, fy: fy})
+		if wParam == wmMouseMove && borda != 0 {
+			if fx, fy, ok := naBordaDe(ms.Pt, borda, c.w, c.h); ok {
+				c.envia(eventoMk{tipo: "borda", borda: borda, fx: fx, fy: fy})
 			}
 		}
 		return chamarProximo(nCode, wParam, lParam)

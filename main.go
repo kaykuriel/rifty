@@ -137,7 +137,7 @@ func (a *app) estadoAtual() map[string]interface{} {
 			"senha": s.pk != nil, "avisa": s.avisa, "chat": s.chat, "chatVisivel": s.chat && a.conversas["entrada"].chamada()}
 	}
 	if v := a.saida; v != nil {
-		m := map[string]interface{}{"mickey": v.mkModo, "borda": string(v.mkBorda), "fase": v.fase, "nome": v.nome, "so": v.so, "via": v.via, "pc": v.salvo, "comSenha": v.usada != nil, "volta": v.nomeAntes != ""}
+		m := map[string]interface{}{"mickey": v.mkModo, "borda": bordaTxt(v.mkBorda), "fase": v.fase, "nome": v.nome, "so": v.so, "via": v.via, "pc": v.salvo, "comSenha": v.usada != nil, "volta": v.nomeAntes != ""}
 		if v.info != nil {
 			m["telas"], m["controle"], m["arq"], m["chat"] = v.info.Telas, v.info.Controle, v.info.Arq, v.info.Chat
 		}
@@ -332,12 +332,16 @@ func (a *app) servirWS(w http.ResponseWriter, r *http.Request) {
 				v.trazer()
 			}
 		case "mkconectar":
-			cod, borda := m.Codigo, bordaDe(m.Borda)
+			cod := m.Codigo
 			go func() {
-				if err := a.conectar(pedidoConexao{codigo: cod, mickey: true, borda: borda}); err != nil {
+				if err := a.conectar(pedidoConexao{codigo: cod, mickey: true}); err != nil {
 					a.hub.json(map[string]string{"t": "mickey", "fase": "erro", "erro": err.Error()})
 				}
 			}()
+		case "mkborda":
+			if v := a.visitaAtiva(); v != nil {
+				go v.mudarBorda(bordaDe(m.Borda))
+			}
 		case "cancelarArq":
 			if v := a.visitaAtiva(); v != nil && v.arq != nil {
 				go v.arq.cancelar(m.N)
