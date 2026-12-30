@@ -646,6 +646,12 @@ func (s *anfitriao) tratarMickey(c comando) {
 	}
 }
 
+func (s *anfitriao) mickeyLigado() bool {
+	s.mkMu.Lock()
+	defer s.mkMu.Unlock()
+	return s.mk != nil
+}
+
 func (s *anfitriao) fecharMickey() {
 	s.mkMu.Lock()
 	m := s.mk
@@ -815,6 +821,14 @@ func (s *anfitriao) transmitir() {
 	var falhou, reabriu time.Time
 	avisei, mon, forma := false, 0, ""
 	for {
+		if s.mickeyLigado() { // modo Mickey: não transmite vídeo, só injeta
+			select {
+			case <-s.fim:
+				return
+			case <-time.After(200 * time.Millisecond):
+			}
+			continue
+		}
 		// em rede lenta cai o ritmo, não acumula atraso. Se a confirmação demora,
 		// libera uma vaga em vez de congelar — recupera rápido de um ack perdido.
 		if s.ritmo.cheio() {
@@ -930,6 +944,8 @@ type visitante struct {
 	senha  string
 	mk     *mickey // modo Mickey (este lado captura)
 	mkMu   sync.Mutex
+	mkModo bool // conexão só para o modo Mickey (sem vídeo)
+	mkBorda byte
 
 	codigo    string
 	salvo     string    // id na agenda, se estiver salvo
@@ -954,6 +970,8 @@ type pedidoConexao struct {
 	codigo, senha, pc string
 	guardada          *senha
 	guardar           bool
+	mickey            bool // conectar só para o modo Mickey (sem vídeo)
+	borda             byte
 }
 
 func (a *app) conectar(p pedidoConexao) error {
@@ -978,7 +996,7 @@ func (a *app) conectar(p pedidoConexao) error {
 		return errors.New("esse é o código deste computador; digite o do outro")
 	}
 	v := &visitante{a: a, senha: p.senha, sid: aleatorio(16), fase: "Procurando o outro computador…", fim: make(chan struct{}),
-		codigo: c, salvo: p.pc, guardada: p.guardada, guardar: p.guardar, mods: map[string]bool{}}
+		codigo: c, salvo: p.pc, guardada: p.guardada, guardar: p.guardar, mkModo: p.mickey, mkBorda: p.borda, mods: map[string]bool{}}
 	a.saida = v
 	a.mu.Unlock()
 	a.estadoTudo()
@@ -1049,7 +1067,7 @@ func (v *visitante) caiu(motivo string) {
 		close(v.fim)
 		a := v.a
 		n := &visitante{a: a, sid: aleatorio(16), fim: make(chan struct{}), codigo: v.codigo, salvo: v.salvo, guardada: senha,
-			mods: map[string]bool{}, volta: ate, nomeAntes: v.nomeAntes}
+			mods: map[string]bool{}, volta: ate, nomeAntes: v.nomeAntes, mkModo: v.mkModo, mkBorda: v.mkBorda}
 		a.mu.Lock()
 		if n.nomeAntes == "" {
 			n.nomeAntes = v.nome
@@ -1304,6 +1322,9 @@ func (v *visitante) rodar(codigo string) {
 			v.a.mu.Unlock()
 			if nova && c.Chat {
 				v.a.conversas["saida"].ligar(v, nome, so, modoDe(senha), v.codigo, v.enlace.comando)
+			}
+			if nova && v.mkModo { // conexão só para o Mickey: liga o compartilhamento
+				go v.ligarMickey(v.mkBorda)
 			}
 			if v.salvo != "" {
 				go v.a.pcs.mudar(v.salvo, func(c *computador) { c.Acesso = time.Now() })

@@ -41,7 +41,8 @@ function mostrar(){
   const usando=e&&e.estado!=='pedido';
   sinal(usando?'Em acesso por '+e.nome:net||est.lan?'Pronto':est.brokers?'Conectando':'Sem conexão',net||est.lan);
   dados($('dados'),[['Nome',est.nome],['Sistema',est.sistema],['IP público',est.ipPub||'Não descoberto',1],['IP local',est.ipLoc||'Sem rede',1],['Rede local',est.lan?'Pronta':'Indisponível'],['Internet',net?'Pronta':est.brokers?'Sem acesso, tentando':'Desligada'],['Versão',est.versao],['Programa',est.programa,2]]);
-  const ativo=!!(s&&s.fase==='ativo'),voltando=!ativo&&vendo&&!!s&&s.volta;
+  const ativo=!!(s&&s.fase==='ativo'&&!s.mickey),voltando=!ativo&&vendo&&!!s&&s.volta;
+  mostrarMickey();
   if(voltando){congelada=true;controla=false;avisar('')}
   if(s)erro='';else avisar('');
   $('denovo').hidden=!!s||!erro||!refazer;
@@ -51,7 +52,7 @@ function mostrar(){
     controla=s.controle;
     const p=pcs.find(p=>p.id===s.pc);
     $('quem').replaceChildren(...[p?p.nome:s.nome,s.comSenha?'Não supervisionado':'Normal',s.so,s.via&&s.via[0].toUpperCase()+s.via.slice(1),controla?'':'Só visualização'].filter(Boolean).map((t,i)=>el(i?'span':'b',t==='Só visualização'?'so':'',t)));
-    $('cad').hidden=!controla;$('mickey').hidden=!controla;$('salvar').hidden=!!p;$('arquivos').hidden=!s.arq;$('conversar').hidden=!s.chat;
+    $('cad').hidden=!controla;$('salvar').hidden=!!p;$('arquivos').hidden=!s.arq;$('conversar').hidden=!s.chat;
     const ms=s.telas||[],sel=$('monitor');sel.hidden=ms.length<2;
     if(sel.options.length!==ms.length)sel.replaceChildren(...ms.map((m,i)=>new Option(m.nome+' ('+m.w+'×'+m.h+')',i)));
     if(!vendo||congelada){if(!vendo)limparTela();vendo=true;congelada=false;reduzido=false;$('busca').value='';tela.style.cursor='';
@@ -391,23 +392,29 @@ addEventListener('paste',e=>{ /* colar um código em qualquer lugar da tela já 
 
 /* ---- campos e botões ---- */
 $('sair').onclick=()=>manda({a:'desconectar'});
-let mkLigado=false;
-$('mickey').onclick=()=>{
-  if(mkLigado){manda({a:'mickey',v:false});return}
-  menu($('mickey'),[
-    'Onde fica a tela do outro computador?',
-    ['À direita',()=>manda({a:'mickey',v:true,borda:'d'})],
-    ['À esquerda',()=>manda({a:'mickey',v:true,borda:'e'})],
-    ['Em cima',()=>manda({a:'mickey',v:true,borda:'c'})],
-    ['Embaixo',()=>manda({a:'mickey',v:true,borda:'b'})],
-  ]);
+$('mk-ligar').onclick=()=>{
+  const cod=comoCodigo($('mk-codigo').value);
+  if(!cod){$('mk-erro').className='nota2 ruim';$('mk-erro').textContent='Digite o código do outro computador.';return}
+  $('mk-erro').className='nota2';$('mk-erro').textContent='Conectando…';
+  manda({a:'mkconectar',codigo:cod,borda:$('mk-borda').value});
 };
+$('mk-desligar').onclick=()=>manda({a:'desconectar'});
 function mickeyEstado(m){
-  const b=$('mickey');
-  if(m.fase==='ligado'){mkLigado=true;b.setAttribute('aria-pressed','true');
-    dica('Mouse e teclado compartilhado ligado. Leve o cursor até a borda para passar pro outro computador. Se precisar, a tecla Pause traz o controle de volta.')}
-  else if(m.fase==='erro'){mkLigado=false;b.setAttribute('aria-pressed','false');dica('Não deu para ligar: '+(m.erro||'tente de novo'))}
-  else{mkLigado=false;b.setAttribute('aria-pressed','false');dica('Mouse e teclado compartilhado desligado.')}
+  if(m.fase==='erro'){$('mk-erro').className='nota2 ruim';$('mk-erro').textContent='Não deu: '+(m.erro||'tente de novo')}
+}
+// desenha a aba Mouse e teclado conforme o estado da sessão
+function mostrarMickey(){
+  const s=est.saida, on=!!(s&&s.mickey);
+  $('mk-livre').hidden=on;
+  $('mk-ativo').hidden=!on;
+  if(on){
+    const lado={d:'à direita',e:'à esquerda',c:'em cima',b:'embaixo'}[s.borda]||'ao lado';
+    $('mk-nome').textContent='Compartilhando com '+(s.nome||'o outro computador');
+    $('mk-dica').textContent='Leve o cursor '+lado+' para passar pro outro. Aperte Pause para trazer de volta.';
+    if(s.fase==='ativo'){$('mk-erro').textContent=''}
+  }
+  // trava o "Ligar" se já houver qualquer sessão aberta (acesso ou mickey)
+  $('mk-ligar').disabled=!!s;
 }
 $('cancelar').onclick=()=>{if(est.saida)manda({a:'desconectar'});else{erro='';mostrar()}};
 $('sempre').onchange=e=>{$('sempre').disabled=true;manda({a:'sempre',v:e.target.checked})};
@@ -443,7 +450,7 @@ $('expulsar').onclick=()=>manda({a:'expulsar'});
 for(const b of document.querySelectorAll('.copiar'))b.onclick=async()=>{const r=t=>b.lastChild.textContent=t;try{await navigator.clipboard.writeText(est.codigo);r('Copiado');setTimeout(()=>r('Copiar'),1500)}catch{r('Não copiou')}};
 $('pedido').oncancel=e=>e.preventDefault();
 for(const b of $('pedido').querySelectorAll('button'))b.onclick=()=>manda({a:'responder',v:!!b.dataset.v,controle:!!b.dataset.c});
-const abas=[$('aba1'),$('aba2')];
+const abas=[$('aba1'),$('aba3'),$('aba2')];
 abas.forEach((a,i)=>{
   a.onclick=()=>abas.forEach(b=>{const s=b===a;b.setAttribute('aria-selected',s);b.tabIndex=s?0:-1;$(b.getAttribute('aria-controls')).hidden=!s});
   a.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const o=abas[1-i];o.click();o.focus()}};

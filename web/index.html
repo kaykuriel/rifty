@@ -16,7 +16,7 @@
 
 <div id="inicio">
 <header><svg class="marca" viewBox="7 4 34 40" aria-hidden="true"><path d="M9 6h8v36H9zM20 6h8.500a11.500 11.500 0 0 1 0 23H20v-8h8.500a3.500 3.500 0 0 0 0-7H20z"/><path class="b" d="M20 32h9.800l8.700 10h-9.800z"/></svg><b>Rifty</b><i class="barra"></i><span id="pc"></span><div id="sinal" role="status"><i class="ponto"></i><span>Ligando…</span></div></header>
-<nav role="tablist"><button role="tab" id="aba1" aria-controls="p1" aria-selected="true">Computadores</button><button role="tab" id="aba2" aria-controls="p2" aria-selected="false">Este computador</button></nav>
+<nav role="tablist"><button role="tab" id="aba1" aria-controls="p1" aria-selected="true">Computadores</button><button role="tab" id="aba3" aria-controls="p3" aria-selected="false">Mouse e teclado</button><button role="tab" id="aba2" aria-controls="p2" aria-selected="false">Este computador</button></nav>
 
 <main id="p1" role="tabpanel" aria-labelledby="aba1">
   <div class="titulo"><h1>Computadores</h1><button id="addg"><svg viewBox="0 0 16 16"><path d="M2 4.500a1 1 0 0 1 1-1h3.200l1.500 1.700H13a1 1 0 0 1 1 1v5.800a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg>Novo grupo</button><button id="add" class="forte"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Adicionar</button><button id="mais" class="leve so" aria-label="Mais opções"></button><input type="file" id="lerlista" accept=".json,application/json" hidden><p id="resumo" role="status" hidden></p></div>
@@ -27,6 +27,22 @@
     <div id="lista"></div>
   </section>
   <div class="meu"><span>Código deste computador</span><b id="meucod"></b><button class="baixo copiar"><svg viewBox="0 0 16 16"><path d="M5.500 10.500h-2a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M6.500 5.500h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z"/></svg><span>Copiar</span></button></div>
+</main>
+
+<main id="p3" role="tabpanel" aria-labelledby="aba3" hidden>
+  <div class="titulo"><h1>Mouse e teclado</h1></div>
+  <section class="caixa" id="mk-livre">
+    <p>Use <b>um só mouse e teclado</b> em dois computadores que estão lado a lado, cada um na sua própria tela. Leve o cursor até a borda e ele passa pro outro. Sem vídeo, diferente do acesso à tela.</p>
+    <div class="campo"><label for="mk-codigo">Código do outro computador</label><input id="mk-codigo" maxlength="20" placeholder="XXXX-XXXX-XXXX" autocomplete="off"></div>
+    <div class="campo"><label for="mk-borda">Onde fica a tela do outro</label><select id="mk-borda"><option value="d">À direita</option><option value="e">À esquerda</option><option value="c">Em cima</option><option value="b">Embaixo</option></select></div>
+    <p class="nota2" id="mk-erro" role="status"></p>
+    <div class="pe"><button class="forte" id="mk-ligar">Ligar</button></div>
+  </section>
+  <section class="caixa agora" id="mk-ativo" hidden>
+    <i class="ponto"></i>
+    <div><b id="mk-nome"></b><small id="mk-dica"></small></div>
+    <button class="baixo forte" id="mk-desligar">Desligar</button>
+  </section>
 </main>
 
 <main id="p2" role="tabpanel" aria-labelledby="aba2" hidden>
@@ -61,7 +77,6 @@
     <select id="monitor" aria-label="Monitor"></select>
     <select id="exibicao" aria-label="Tamanho da imagem"><option value="ajustar">Ajustar</option><option value="real">Tamanho real</option><option value="esticar">Esticar</option></select>
     <select id="quali" aria-label="Qualidade"><option value="auto">Equilibrado</option><option value="fluido">Mais fluido</option><option value="nitido">Mais nítido</option></select>
-    <button class="baixo" id="mickey" title="Mouse e teclado compartilhado: um mouse e um teclado nos dois computadores, cada um na sua própria tela" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M3 2l9 3.5-3.6 1.4L10 11.5 8.3 12 6.7 8.3 4 10z"/></svg><span>Mouse+teclado</span></button>
     <button class="baixo" id="cad" title="Enviar teclas que este computador não deixa passar"><svg viewBox="0 0 16 16"><path d="M2 4h12a.500.500 0 0 1 .5.500v7a.500.500 0 0 1-.5.500H2a.500.500 0 0 1-.5-.500v-7A.500.500 0 0 1 2 4zM4 6.500h.01M6.700 6.500h.01M9.300 6.500h.01M12 6.500h.01M5 9.500h6"/></svg><span>Teclas</span></button>
     <button class="baixo" id="cheia"><svg viewBox="0 0 16 16"><path d="M2.500 6V2.500H6M10 2.500h3.500V6M13.500 10v3.500H10M6 13.500H2.500V10"/></svg><span>Tela cheia</span></button>
     <button class="baixo forte" id="sair" title="Desconectar"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg><span>Desconectar</span></button>
